@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800" role="img" aria-labelledby="flowTitle flowDesc">
+  <title id="flowTitle">肉鸽小游戏 · 战斗业务流程图</title>
+  <desc id="flowDesc">v1.0 单关战斗：初始化、战斗循环、升级、暂停与结果</desc>
+  <defs>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#455a64"/>
+    </marker>
+    <marker id="arrowCross" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#7b5b8c"/>
+    </marker>
+
+    <style>
+text { font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #1f2937; }
+.title { font-size: 30px; font-weight: 700; fill: #163b2d; }
+.subtitle { font-size: 14px; fill: #607d8b; }
+.process rect.box { fill: #eaf3fb; stroke: #4e7ea6; stroke-width: 2; rx: 10; }
+.process rect.inner { fill: #f4f9fd; stroke: #7fa8c7; stroke-width: 1.2; rx: 8; }
+.temp rect.box { fill: #fff6df; stroke: #c98b23; stroke-width: 2; stroke-dasharray: 8 5; rx: 12; }
+.terminal rect.box { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 2; rx: 22; }
+.decision polygon { fill: #fff6df; stroke: #c98b23; stroke-width: 2; }
+.connector circle { fill: #ffffff; stroke: #455a64; stroke-width: 2; }
+.connector text { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #37474f; }
+.node-title { font-size: 16px; font-weight: 700; text-anchor: middle; }
+.node-title-small { font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+.node-sub { font-size: 11px; fill: #5f6f78; text-anchor: middle; }
+.decision-title { font-size: 14px; font-weight: 600; text-anchor: middle; }
+.edge { fill: none; stroke: #455a64; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.edge-cross { fill: none; stroke: #7b5b8c; stroke-width: 1.7; stroke-dasharray: 7 5; stroke-linecap: round; stroke-linejoin: round; }
+.label { font-size: 11.5px; fill: #37474f; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+.legend-text { font-size: 12px; fill: #37474f; }
+.note { font-size: 11.5px; fill: #52616b; }
+</style>
+
+  </defs>
+  <rect x="0" y="0" width="1800" height="1800" fill="#ffffff"/>
+  <g>
+    <text class="title" x="48" y="52">肉鸽小游戏 · 战斗业务流程图</text>
+    <text class="subtitle" x="48" y="80">v1.0 单关战斗：初始化、战斗循环、升级、暂停与结果</text>
+    <line x1="40" y1="94" x2="1760" y2="94" stroke="#dbe5dd" stroke-width="1.5"/>
+  </g>
+    <path class="edge" d="M 800 141 L 800 165" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 247 L 800 280" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 660 330 L 445 330 L 445 405" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 940 330 L 1155 330 L 1155 405" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 620 477 L 620 515" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1000 477 L 1000 515" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 579 L 800 600" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 960 650 L 1180 650" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 700 L 800 740" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 802 L 800 825" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 891 L 800 915" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 983 L 800 1007" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 1073 L 800 1090" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 660 1140 L 530 1140" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 1190 L 800 1225" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 1301 L 800 1310" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 950 1360 L 1160 1360" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 1410 L 800 1440" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1340 1395 L 1340 1490 L 950 1490" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 800 1540 L 800 1575" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 650 1490 L 616 1490" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1040 1614 L 1114 1614" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 230 1140 L 186 1140" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1280 1325 C 1280 1290, 1400 1290, 1400 1325" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1180 610 L 1100 610 L 1100 547 L 1040 547" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1230 710 L 1230 755" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1510 710 L 1510 755" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1460 710 L 1460 849" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1410 849 L 1410 710" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1630 755 L 1630 700 L 1560 700" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1595 900 L 1614 900" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1110 787 L 1080 787" marker-end="url(#arrow)"/>
+    <g id="B0" class="node terminal">
+      <rect class="box" x="650" y="95" width="300" height="46" rx="22"/>
+<text class="node-title" x="800.0" y="124.0">B0 进入第 N 关战斗</text>
+    </g>
+    <g id="B1" class="node process">
+      <rect class="box" x="500" y="165" width="600" height="82" rx="10"/>
+<text class="node-title" x="800.0" y="190">B1 关卡初始化</text>
+<text class="node-sub" x="800.0" y="209">读取关卡表 · 记录本关开始状态快照</text>
+<text class="node-sub" x="800.0" y="225">清空本关残留 · 记录当前 N</text>
+    </g>
+    <g id="B2" class="node decision">
+      <polygon points="800,280 940,330 800,380 660,330"/>
+<text class="decision-title" x="800" y="326.0">B2 是否</text>
+<text class="decision-title" x="800" y="344.0">Boss 关？</text>
+    </g>
+    <g id="B3" class="node process">
+      <rect class="box" x="230" y="405" width="430" height="72" rx="10"/>
+<text class="node-title" x="445.0" y="430">B3 Boss 关规则</text>
+<text class="node-sub" x="445.0" y="449">通常不计时 · 击败 Boss 即过关</text>
+    </g>
+    <g id="B4" class="node process">
+      <rect class="box" x="940" y="405" width="430" height="72" rx="10"/>
+<text class="node-title" x="1155.0" y="430">B4 普通关规则</text>
+<text class="node-sub" x="1155.0" y="449">倒计时 30~60 秒 · 归零且存活或清敌过关</text>
+    </g>
+    <g id="B5" class="node process">
+      <rect class="box" x="560" y="515" width="480" height="64" rx="10"/>
+<text class="node-title" x="800.0" y="540">B5 战斗主循环入口</text>
+<text class="node-sub" x="800.0" y="559">先检查是否暂停，再进入本轮处理</text>
+    </g>
+    <g id="B17" class="node decision">
+      <polygon points="800,600 960,650 800,700 640,650"/>
+<text class="decision-title" x="800" y="655">B17 玩家是否暂停？</text>
+    </g>
+    <g id="B18" class="node temp">
+      <rect class="box" x="1180" y="570" width="380" height="140" rx="12"/>
+<text class="node-title" x="1370.0" y="596">B18 暂停菜单</text>
+<text class="node-sub" x="1370.0" y="615">继续游戏 / 重开本关</text>
+<text class="node-sub" x="1370.0" y="631">设置 / 返回主菜单</text>
+<text class="node-sub" x="1370.0" y="647">战斗冻结，暂停期间不计时</text>
+    </g>
+    <g id="B6" class="node process">
+      <rect class="box" x="560" y="740" width="480" height="62" rx="10"/>
+<text class="node-title" x="800.0" y="765">B6 玩家移动</text>
+<text class="node-sub" x="800.0" y="784">WASD / 方向键 · 八方向归一化 · 不越界</text>
+    </g>
+    <g id="B7" class="node process">
+      <rect class="box" x="560" y="825" width="480" height="66" rx="10"/>
+<text class="node-title" x="800.0" y="850">B7 武器自动攻击</text>
+<text class="node-sub" x="800.0" y="869">最多 6 把 · 独立冷却 · 最近敌人 · 伤害/暴击</text>
+    </g>
+    <g id="B8" class="node process">
+      <rect class="box" x="560" y="915" width="480" height="68" rx="10"/>
+<text class="node-title" x="800.0" y="940">B8 刷怪与敌人行为</text>
+<text class="node-sub" x="800.0" y="959">按关卡表生成敌人并执行行为 · 属性随关卡提升</text>
+    </g>
+    <g id="B9" class="node process">
+      <rect class="box" x="560" y="1007" width="480" height="66" rx="10"/>
+<text class="node-title" x="800.0" y="1032">B9 受击与无敌帧</text>
+<text class="node-sub" x="800.0" y="1051">接触/子弹扣血 · 0.5~0.6 秒无敌</text>
+    </g>
+    <g id="B10" class="node decision">
+      <polygon points="800,1090 940,1140 800,1190 660,1140"/>
+<text class="decision-title" x="800" y="1136.0">B10 生命值</text>
+<text class="decision-title" x="800" y="1154.0">≤0？</text>
+    </g>
+    <g id="B16" class="node process">
+      <rect class="box" x="230" y="1105" width="300" height="70" rx="10"/>
+<text class="node-title" x="380.0" y="1130">B16 失败处理</text>
+<text class="node-sub" x="380.0" y="1149">向核心流程输出失败</text>
+    </g>
+    <g id="B11" class="node process">
+      <rect class="box" x="560" y="1225" width="480" height="76" rx="10"/>
+<text class="node-title" x="800.0" y="1250">B11 击杀掉落</text>
+<text class="node-sub" x="800.0" y="1269">击杀掉落经验与钱币，玩家拾取</text>
+<text class="node-sub" x="800.0" y="1285">经验只用于升级，钱币只用于商店</text>
+    </g>
+    <g id="B12" class="node decision">
+      <polygon points="800,1310 950,1360 800,1410 650,1360"/>
+<text class="decision-title" x="800" y="1365">B12 经验条满？</text>
+    </g>
+    <g id="B13" class="node process">
+      <rect class="box" x="1160" y="1325" width="360" height="70" rx="10"/>
+<text class="node-title" x="1340.0" y="1350">B13 升级三选一（战斗内）</text>
+<text class="node-sub" x="1340.0" y="1369">暂停战斗 · 立即生效 · 可叠加</text>
+    </g>
+    <g id="B14" class="node decision">
+      <polygon points="800,1440 950,1490 800,1540 650,1490"/>
+<text class="decision-title" x="800" y="1486.0">B14 过关条件</text>
+<text class="decision-title" x="800" y="1504.0">满足？</text>
+    </g>
+    <g id="B15" class="node process">
+      <rect class="box" x="560" y="1575" width="480" height="78" rx="10"/>
+<text class="node-title" x="800.0" y="1600">B15 过关处理</text>
+<text class="node-sub" x="800.0" y="1619">停止刷怪 · 结算未拾取掉落</text>
+<text class="node-sub" x="800.0" y="1635">保留状态 · 向核心流程输出过关</text>
+    </g>
+    <g id="B19" class="node process">
+      <rect class="box" x="1110" y="755" width="280" height="64" rx="10"/>
+<text class="node-title" x="1250.0" y="780">B19 重开本关初始化</text>
+<text class="node-sub" x="1250.0" y="799">恢复至本关开始状态 · N 不变</text>
+    </g>
+    <g id="B20" class="node process">
+      <rect class="box" x="1500" y="755" width="260" height="64" rx="10"/>
+<text class="node-title" x="1630.0" y="780">B20 设置（暂停入口）</text>
+<text class="node-sub" x="1630.0" y="799">写入本地配置 · 返回暂停</text>
+    </g>
+    <g id="B21" class="node decision">
+      <polygon points="1435,840 1595,900 1435,960 1275,900"/>
+<text class="decision-title" x="1435" y="896.0">B21 放弃本局并</text>
+<text class="decision-title" x="1435" y="914.0">返回主菜单？</text>
+    </g>
+    <g class="connector">
+      <circle cx="1064" cy="787" r="16"/>
+      <text x="1064" y="792">B1</text>
+    </g>
+    <g class="connector">
+      <circle cx="1130" cy="1614" r="16"/>
+      <text x="1130" y="1619">C11</text>
+    </g>
+    <g class="connector">
+      <circle cx="170" cy="1140" r="16"/>
+      <text x="170" y="1145">C11</text>
+    </g>
+    <g class="connector">
+      <circle cx="1630" cy="900" r="16"/>
+      <text x="1630" y="905">C2</text>
+    </g>
+    <g class="connector">
+      <circle cx="600" cy="1490" r="16"/>
+      <text x="600" y="1495">B5</text>
+    </g>
+    <text class="label" x="560" y="322" text-anchor="middle">是：Boss</text>
+    <text class="label" x="1030" y="322" text-anchor="middle">否：普通关</text>
+    <text class="label" x="700" y="718">否：继续战斗</text>
+    <text class="label" x="1070" y="640" text-anchor="middle">是：暂停</text>
+    <text class="label" x="1120" y="600">继续</text>
+    <text class="label" x="1240" y="737">重开本关</text>
+    <text class="label" x="1520" y="737">设置</text>
+    <text class="label" x="1425" y="803">取消</text>
+    <text class="label" x="1640" y="730">设置返回</text>
+    <text class="label" x="1608" y="878">确认</text>
+    <text class="label" x="1280" y="1280" text-anchor="middle">仍有升级</text>
+    <text class="label" x="1055" y="1345" text-anchor="middle">是：经验满</text>
+    <text class="label" x="812" y="1428">否</text>
+    <text class="label" x="1090" y="1465" text-anchor="middle">升级完成</text>
+    <text class="label" x="812" y="1557">是：过关</text>
+    <text class="label" x="640" y="1466" text-anchor="end">否：继续战斗</text>
+    <text class="label" x="1080" y="1606" text-anchor="middle">过关</text>
+    <text class="label" x="205" y="1128" text-anchor="middle">失败</text>
+    <text class="label" x="595" y="1128" text-anchor="middle">是：失败</text>
+    <text class="label" x="812" y="1208">否</text>
+  <rect x="60" y="1690" width="1680" height="98" rx="12" fill="#f7faf7" stroke="#dbe5dd"/>
+  <rect x="84" y="1708" width="38" height="20" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text class="legend-text" x="130" y="1724">开始 / 结束</text>
+  <rect x="250" y="1708" width="38" height="20" rx="4" fill="#eaf3fb" stroke="#4e7ea6" stroke-width="2"/>
+<text class="legend-text" x="296" y="1724">处理</text>
+  <polygon points="520,1702 544,1719 520,1736 496,1719" fill="#fff6df" stroke="#c98b23" stroke-width="2"/>
+<text class="legend-text" x="556" y="1724">判断</text>
+  <rect x="660" y="1708" width="54" height="28" rx="4" fill="#fff6df" stroke="#c98b23" stroke-width="2" stroke-dasharray="5 4"/>
+<text class="legend-text" x="730" y="1724">临时状态</text>
+  <circle cx="880" cy="1718" r="13" fill="#ffffff" stroke="#455a64" stroke-width="2"/>
+<text x="880" y="1723" font-size="10" font-weight="700" text-anchor="middle" fill="#37474f">C11</text>
+<text class="legend-text" x="904" y="1724">连接符（圈内为目标 ID）</text>
+<text class="note" x="84" y="1774">注：C11 为《核心业务流程图》中的战斗结果判定，C2 为其主菜单；圈内 ID 可指向本图或核心图节点。</text>
+</svg>
