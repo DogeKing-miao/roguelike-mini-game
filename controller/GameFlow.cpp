@@ -158,6 +158,7 @@ void flow_select_upgrade(int cardIndex) {
    要用的函数/取数接口：写 shop / phase
    用到的宏/枚举：PHASE_SHOP、PHASE_PAUSE
 */
+
 void flow_open_shop(void) {
     /* TODO: 记下 returnPhase 和 fromLevelEnd，设 categoryTab=0，把 phase 切到 PHASE_SHOP */
     struct GameState *state= &runtimeData.game;
