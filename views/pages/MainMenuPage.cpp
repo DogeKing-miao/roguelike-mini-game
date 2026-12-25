@@ -9,16 +9,23 @@
 #include "../../global/GameRunTimeData.h"
 #include "../../global/GameData.h"
 #include "../../controller/GameFlow.h"
+#include "../../utils/Audio.h"
 
 /* 退出确认弹窗开着吗：1 打开，0 关闭 */
 static int exitDialogVisible = 0;
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+/* 用到的参数/数据：无参数；重置本页 static exitDialogVisible = 0
+*/
 void main_menu_page_enter(void) {
     /* TODO: 把 exitDialogVisible 重置为 0（关闭退出确认弹窗） */
 }
 
 /* 作用：每帧画本页界面并处理鼠标点击 */
+/* 用到的参数/数据：参数 dlt；读 runtimeData.game、runtimeData.settingsOrigin、runtimeData.nextPage，本页 static exitDialogVisible
+   要用的函数/取数接口：view_goto、game_runtime_request_exit、audio_play_sfx("res/sounds/click.wav")、peekmessage、EasyX 绘制函数
+   用到的宏/枚举：GAME_VERSION、WINDOW_WIDTH、WINDOW_HEIGHT、PAGE_MAIN_MENU、PAGE_PLAYER_MODE、PAGE_SETTINGS、PAGE_HELP、PAGE_TEAM
+*/
 void main_menu_page_draw(int dlt) {
     (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
     /* TODO 以后要做：

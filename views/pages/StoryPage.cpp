@@ -9,8 +9,11 @@
 #include "../../global/GameRunTimeData.h"
 #include "../../global/GameData.h"
 #include "../../controller/GameFlow.h"
+#include "../../utils/Audio.h"
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+/* 用到的参数/数据：无参数；沿用 story_page_set_id 已写入的 runtimeData.game.story
+*/
 void story_page_enter(void) {
     /* story_id 在 story_page_set_id 里已经写进 state->story 了，这里不用清掉 */
 }
@@ -19,12 +22,20 @@ void story_page_enter(void) {
     作用：记下这次要播哪段剧情，并把剧情播放进度（句数、字数、打字机计时、finished）重置到第一句开头。
     怎么用：跳到剧情页之前调用；剧情编号见 enum StoryId（0 开场 / 1 胜利 / 2 失败鼓励）。
 */
+/* 用到的参数/数据：参数 storyId；写 runtimeData.game.story.storyId / lineIndex / charIndex / charTimerMs / finished
+   要用的函数/取数接口：由死亡自动播失败剧情或胜利页点「查看结局」前调用
+   用到的宏/枚举：STORY_ID_OPENING / STORY_ID_VICTORY / STORY_ID_DEFEAT
+*/
 void story_page_set_id(int storyId) {
     /* TODO: 取 &runtimeData.game.story，写入 storyId，并把 lineIndex、charIndex、charTimerMs、finished 全部清零 */
     (void)storyId;
 }
 
 /* 作用：每帧画本页界面并处理鼠标点击 */
+/* 用到的参数/数据：参数 dlt；读 runtimeData.game.story.storyId / lineIndex / charIndex / charTimerMs / finished、runtimeData.game.phase
+   要用的函数/取数接口：data_story_count(storyId)、data_get_story_line(storyId, lineIndex)、flow_story_next、flow_story_skip、view_goto(PAGE_TUTORIAL / BATTLE / VICTORY / DEFEAT)、audio_play_sfx、peekmessage、GetAsyncKeyState(VK_RETURN) 或 WM_KEYDOWN、EasyX 绘制函数
+   用到的宏/枚举：STORY_ID_OPENING / VICTORY / DEFEAT、PHASE_TUTORIAL、PHASE_BATTLE、MAX_STORY_LINES、MAX_TEXT_LEN
+*/
 void story_page_draw(int dlt) {
     (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
     /* TODO 以后要做：

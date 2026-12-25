@@ -2,6 +2,7 @@
  * 文件作用：设置页：用鼠标点击开关和加减按钮修改设置，保存后返回来源页。
  */
 
+#include <stdio.h>
 #include <easyx.h>
 #include "../Pages.h"
 #include "../View.h"
@@ -16,11 +17,19 @@
 static struct SettingsData settings;
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+/* 用到的参数/数据：无参数；读本页 static SettingsData settings
+   要用的函数/取数接口：settings_load(&settings)
+   用到的宏/枚举：SettingsData
+*/
 void settings_page_enter(void) {
     settings_load(&settings);
 }
 
 /* 作用：每帧画本页界面并处理鼠标点击 */
+/* 用到的参数/数据：参数 dlt；读/写本页 static settings.musicOn / musicVolume / sfxOn / sfxVolume、runtimeData.settingsOrigin
+   要用的函数/取数接口：audio_set_enabled、audio_set_volume、settings_reset_default(&settings)、settings_save(&settings)、view_goto(PAGE_MAIN_MENU / PAGE_PAUSE)、audio_play_sfx、peekmessage、swprintf、EasyX 绘制函数
+   用到的宏/枚举：SETTINGS_FILE_PATH、PAGE_MAIN_MENU、PAGE_PAUSE、SettingsData
+*/
 void settings_page_draw(int dlt) {
     (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
     /* TODO 以后要做：

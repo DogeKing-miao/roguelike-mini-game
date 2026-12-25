@@ -9,13 +9,20 @@
 #include "../../global/GameRunTimeData.h"
 #include "../../global/GameData.h"
 #include "../../controller/GameFlow.h"
+#include "../../utils/Audio.h"
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+/* 用到的参数/数据：无参数；本页没有 static 状态需要重置
+*/
 void help_page_enter(void) {
     /* 这一页没有自己的状态要重置 */
 }
 
 /* 作用：每帧画本页界面并处理鼠标点击 */
+/* 用到的参数/数据：参数 dlt；读 runtimeData（无特殊字段，只需返回主菜单）
+   要用的函数/取数接口：view_goto(PAGE_MAIN_MENU)、audio_play_sfx、peekmessage、EasyX 绘制函数
+   用到的宏/枚举：GAME_VERSION、START_GOLD、TUTORIAL_ENEMY_COUNT、TOTAL_LEVELS、LEVEL_TIME_MIN_MS、LEVEL_TIME_MAX_MS、LEVEL_START_HEAL_PERCENT、MAX_WEAPON_SLOTS、WEAPON_MAX_LEVEL、UPGRADE_CARD_COUNT、SHOP_ITEM_COUNT、MAX_CRIT_RATE、PAGE_MAIN_MENU
+*/
 void help_page_draw(int dlt) {
     (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
     /* TODO 以后要做：

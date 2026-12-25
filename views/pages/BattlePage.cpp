@@ -2,6 +2,7 @@
  * 文件作用：战斗页：画战场和状态栏；键盘 WASD/方向键移动，鼠标可点右上角「暂停」按钮，Esc 也能暂停，武器自动攻击。
  */
 
+#include <stdio.h>
 #include <easyx.h>
 #include "../Pages.h"
 #include "../View.h"
@@ -9,13 +10,21 @@
 #include "../../global/GameRunTimeData.h"
 #include "../../global/GameData.h"
 #include "../../controller/GameFlow.h"
+#include "../../controller/Rules.h"
+#include "../../utils/Audio.h"
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+/* 用到的参数/数据：无参数；本页没有 static 状态需要重置
+*/
 void battle_page_enter(void) {
     /* 这一页没有自己的状态要重置 */
 }
 
 /* 作用：每帧画本页界面，处理键盘移动和鼠标点击 */
+/* 用到的参数/数据：参数 dlt；读 runtimeData.game.player / enemies[] / bullets[] / level / levelRemainMs / wavesSpawned / isBossLevel / phase
+   要用的函数/取数接口：data_get_level(level)、data_get_enemy(enemy.typeId)、flow_move_player(dirX, dirY, dlt)、flow_pause、view_goto(PAGE_PAUSE / PAGE_UPGRADE / PAGE_SHOP / PAGE_LEVEL_RESULT / PAGE_STORY / PAGE_VICTORY)、audio_play_sfx、peekmessage、GetAsyncKeyState(WASD/方向键/Esc)、EasyX 绘制函数
+   用到的宏/枚举：MAX_ENEMIES、MAX_BULLETS、WINDOW_WIDTH、WINDOW_HEIGHT、TOTAL_LEVELS、MAX_WEAPON_SLOTS、ENEMY_KIND_*、PHASE_PAUSE / UPGRADE / SHOP / LEVEL_RESULT / DEFEAT / VICTORY
+*/
 void battle_page_draw(int dlt) {
     (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
     /* TODO 以后要做：

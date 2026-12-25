@@ -2,6 +2,7 @@
  * 文件作用：教程关页面：显示当前教程提示和小怪进度，键盘移动角色，鼠标可点右上角「暂停」按钮和「跳过」按钮，Esc 也能暂停；教程关只有几只简单小怪，不限时。
  */
 
+#include <stdio.h>
 #include <easyx.h>
 #include "../Pages.h"
 #include "../View.h"
@@ -9,13 +10,21 @@
 #include "../../global/GameRunTimeData.h"
 #include "../../global/GameData.h"
 #include "../../controller/GameFlow.h"
+#include "../../controller/Rules.h"
+#include "../../utils/Audio.h"
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+/* 用到的参数/数据：无参数；本页没有 static 状态需要重置
+*/
 void tutorial_page_enter(void) {
     /* 这一页没有自己的状态要重置 */
 }
 
 /* 作用：每帧画本页界面，处理键盘移动和鼠标点击 */
+/* 用到的参数/数据：参数 dlt；读 runtimeData.game.tutorial.step、levelKillCount、phase
+   要用的函数/取数接口：data_get_tutorial_step(step)、flow_move_player(dirX, dirY, dlt)、flow_pause、flow_tutorial_skip、view_goto(PAGE_PAUSE / PAGE_BATTLE / PAGE_STORY)、audio_play_sfx、peekmessage、GetAsyncKeyState(WASD/方向键/Esc)、EasyX 绘制函数
+   用到的宏/枚举：TUTORIAL_ENEMY_COUNT、TUTORIAL_STEP_MOVE / ATTACK / REWARD / CLEAR、PHASE_DEFEAT、PAGE_PAUSE / BATTLE / STORY
+*/
 void tutorial_page_draw(int dlt) {
     (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
     /* TODO 以后要做：

@@ -2,6 +2,7 @@
  * 文件作用：商店页：只卖 4 类东西——武器、药品、强化剂、升级武器；每件商品限购一次，买完标「已售空」；局内从暂停页点「商店」打开，也可以关卡结算后进；全部用鼠标点击购买（买完立刻生效，不放进背包）、切分类、升级武器、返回或进入下一关。
  */
 
+#include <stdio.h>
 #include <easyx.h>
 #include "../Pages.h"
 #include "../View.h"
@@ -9,13 +10,21 @@
 #include "../../global/GameRunTimeData.h"
 #include "../../global/GameData.h"
 #include "../../controller/GameFlow.h"
+#include "../../controller/Rules.h"
+#include "../../utils/Audio.h"
 
 /* 作用：刚进入本页时调用一次，把分类页签恢复成默认（0 武器） */
+/* 用到的参数/数据：无参数；把 runtimeData.game.shop.categoryTab 重置为 0
+*/
 void shop_page_enter(void) {
     /* TODO: 把 runtimeData.game.shop.categoryTab 重置为 0（默认显示武器分类） */
 }
 
 /* 作用：每帧画本页界面并处理鼠标点击 */
+/* 用到的参数/数据：参数 dlt；读 runtimeData.game.shop.categoryTab / sold[] / fromLevelEnd / returnPhase、runtimeData.game.player.gold / weapons[0..5] / weaponCount / hp / maxHp
+   要用的函数/取数接口：data_shop_count、data_get_shop_item(i)、data_get_weapon(weaponId)、rules_weapon_upgrade_cost(level)、flow_shop_buy(i)、flow_shop_upgrade_weapon(slot)、flow_close_shop、flow_enter_next_level、view_goto(PAGE_BATTLE / PAUSE / TUTORIAL)、audio_play_sfx、peekmessage、swprintf、EasyX 绘制函数
+   用到的宏/枚举：SHOP_ITEM_COUNT、MAX_WEAPON_SLOTS、WEAPON_MAX_LEVEL、SHOP_CAT_WEAPON / POTION / BOOST / WEAPON_UPGRADE、PHASE_PAUSE、PHASE_TUTORIAL
+*/
 void shop_page_draw(int dlt) {
     (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
     /* TODO 以后要做：
