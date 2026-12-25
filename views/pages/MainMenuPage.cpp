@@ -1,0 +1,40 @@
+/**
+ * 文件作用：主菜单：显示 5 个按钮和退出确认弹窗，所有操作都用鼠标点击。
+ */
+
+#include <easyx.h>
+#include "../Pages.h"
+#include "../View.h"
+#include "../../global/Const.h"
+#include "../../global/GameRunTimeData.h"
+#include "../../global/GameData.h"
+#include "../../controller/GameFlow.h"
+
+/* 退出确认弹窗开着吗：1 打开，0 关闭 */
+static int exitDialogVisible = 0;
+
+/* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+void main_menu_page_enter(void) {
+    /* TODO: 把 exitDialogVisible 重置为 0（关闭退出确认弹窗） */
+}
+
+/* 作用：每帧画本页界面并处理鼠标点击 */
+void main_menu_page_draw(int dlt) {
+    (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
+    /* TODO 以后要做：
+    1. 用 settextcolor + outtextxy 写标题、版本号 GAME_VERSION 和底部提示。
+    2. 用 setfillcolor + solidrectangle 画按钮底色，用 setlinecolor + rectangle 画边框，
+       再用 outtextxy 写 5 个按钮：「开始游戏」「设置」「玩法说明」「团队介绍」「退出游戏」。
+       文字想居中，可以用 textwidth / textheight 算坐标。
+    3. 输入只处理鼠标左键点击：用 EasyX 的 peekmessage(&msg, EX_MOUSE) 取鼠标消息，
+       msg.message == WM_LBUTTONDOWN 时，用 msg.x、msg.y 判断点中了哪个按钮矩形：
+       - 开始游戏 → view_goto(PAGE_PLAYER_MODE)（先选新手还是老玩家）
+       - 设置 → runtimeData.settingsOrigin = 0; view_goto(PAGE_SETTINGS)
+       - 玩法说明 → view_goto(PAGE_HELP)
+       - 团队介绍 → view_goto(PAGE_TEAM)
+       - 退出游戏 → exitDialogVisible = 1
+    4. exitDialogVisible 为 1 时：先画一层深色遮罩，再画居中的弹窗、「确认退出游戏？」和「确定」「取消」按钮。
+    5. 弹窗打开时只处理弹窗里的鼠标点击：
+       点「确定」→ game_runtime_request_exit()；点「取消」→ exitDialogVisible = 0。
+    */
+}

@@ -1,0 +1,11 @@
+x64/
+Debug/
+Release/
+.vs/
+*.vcxproj.user
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.log
+*.cfg
