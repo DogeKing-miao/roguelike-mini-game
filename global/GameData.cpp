@@ -2,221 +2,413 @@
  * 文件作用：配置数据表的实现：先用空数组占位，提供查表函数；具体数值以后按设计表填进来。
  */
 
-#include <string.h>
 #include "GameData.h"
-#include "GameState.h"
 
-/* 下面都是占位的空表，以后按《角色/武器/敌人/关卡设计表》逐项填 */
+ /* 下面都是占位的空表，以后按《角色/武器/敌人/关卡设计表》逐项填 */
 static struct CharacterDef g_characters[MAX_CHARACTERS];
 static int g_characterCount = 0;
+static void initCharacters(void) {
+	g_characters[0] = (struct CharacterDef){
+		.id = 0,
+		.name = "探险者",
+		.maxHp = 100,
+		.moveSpeed = 5,
+		.attackSpeedPercent = 100,
+		.damage = 10,
+		.critRate = 10,
+		.critDamage = 150,
+		.hpRegen = 1,
+		.initWeaponId = 0,
+		.talentDesc = "均衡，易上手"
+	};
+	g_characters[1] = (struct CharacterDef){
+	   .id = 1,
+	   .name = "重甲骑士",
+	   .maxHp = 160,
+	   .moveSpeed = 3,
+	   .attackSpeedPercent = 90,
+	   .damage = 14,
+	   .critRate = 5,
+	   .critDamage = 130,
+	   .hpRegen = 2,
+	   .initWeaponId = 1,
+	   .talentDesc = "生命高，回血快"
+	};
+	g_characters[2] = (struct CharacterDef){
+	   .id = 2,
+	   .name = "吟游诗人",
+	   .maxHp = 70,
+	   .moveSpeed = 7,
+	   .attackSpeedPercent = 130,
+	   .damage = 7,
+	   .critRate = 25,
+	   .critDamage = 200,
+	   .hpRegen = 0,
+   .initWeaponId = 2,
+   .talentDesc = "高爆高速，容错低"
+	};
+	g_characterCount = 3;
+}
 
 static struct WeaponDef g_weapons[MAX_WEAPONS];
 static int g_weaponCount = 0;
+static void initWeapons(void) {
+	g_weapons[0] = (struct WeaponDef){
+		.id = 0,
+		.name = "短剑",
+		.damage = 10,
+		.cooldownMs = 500,
+		.range = 50.0f,
+		.isRanged = 0,
+		.bulletSpeed = 0.0f,
+		.maxLevel = WEAPON_MAX_LEVEL,
+		.desc = "近战武器，均衡"
+	};
+	g_weapons[1] = (struct WeaponDef){
+	   .id = 1,
+	   .name = "战锤",
+	   .damage = 14,
+	   .cooldownMs = 600,
+	   .range = 60.0f,
+	   .isRanged = 0,
+	   .bulletSpeed = 0.0f,
+	   .maxLevel = WEAPON_MAX_LEVEL,
+	   .desc = "近战武器，伤害高"
+	};
+	g_weapons[2] = (struct WeaponDef){
+	   .id = 2,
+	   .name = "长弓",
+	   .damage = 7,
+	   .cooldownMs = 400,
+	   .range = 200.0f,
+	   .isRanged = 1,
+	   .bulletSpeed = 300.0f,
+	   .maxLevel = WEAPON_MAX_LEVEL,
+	   .desc = "远程武器，攻速快"
+	};
+	g_weaponCount = 3;
+}
 
 static struct EnemyDef g_enemies[MAX_ENEMIES_DEF];
 static int g_enemyCount = 0;
+static void initEnemies(void) {
+	g_enemies[0] = (struct EnemyDef){
+		.id = 0,
+		.name = "小怪",
+		.kind = ENEMY_KIND_MELEE,
+		.maxHp = 30,
+		.atk = 5,
+		.moveSpeed = 2.0f,
+		.radius = 15.0f,
+		.expReward = 10,
+		.goldReward = 5,
+		.isBoss = 0,
+		.desc = "最简单的小怪"
+	};
+	g_enemies[1] = (struct EnemyDef){
+	   .id = 1,
+	   .name = "弓箭手",
+	   .kind = ENEMY_KIND_RANGED,
+	   .maxHp = 20,
+	   .atk = 4,
+	   .moveSpeed = 1.5f,
+	   .radius = 15.0f,
+	   .expReward = 12,
+	   .goldReward = 6,
+	   .isBoss = 0,
+	   .desc = "远程攻击的小怪"
+	};
+	g_enemies[2] = (struct EnemyDef){
+	   .id = 2,
+	   .name = "Boss",
+	   .kind = ENEMY_KIND_BOSS,
+	   .maxHp = 200,
+	   .atk = 20,
+	   .moveSpeed = 1.0f,
+	   .radius = 30.0f,
+	   .expReward = 100,
+	   .goldReward = 50,
+	   .isBoss = 1,
+	   .desc = "最终 Boss，血厚攻高"
+	};
+	g_enemyCount = 3;
+}
 
 static struct LevelDef g_levels[MAX_LEVELS];
+static int g_levelCount = 0;
+static void initLevels(void) {
+	g_levels[0] = (struct LevelDef){
+		.id = 0,
+		.isBoss = 0,
+		.durationMs = 0,
+		.spawnIntervalMs = 0,
+		.spawnCount = TUTORIAL_ENEMY_COUNT,
+		.totalWaves = 0,
+		.enemyTypeCount = 1,
+		.enemyTypeIds = { 0 }
+	};
+	g_levels[1] = (struct LevelDef){
+		.id = 1,
+		.isBoss = 0,
+		.durationMs = 30000,
+		.spawnIntervalMs = 5000,
+		.spawnCount = 3,
+		.totalWaves = 5,
+		.enemyTypeCount = 2,
+		.enemyTypeIds = { 0, 1 }
+	};
+	g_levels[2] = (struct LevelDef){
+		.id = 2,
+		.isBoss = 1,
+		.durationMs = 0,
+		.spawnIntervalMs = 0,
+		.spawnCount = 1,
+		.totalWaves = 0,
+		.enemyTypeCount = 1,
+		.enemyTypeIds = { 2 }
+	};
+	g_levelCount = 2 + 1;
+}
 
-static struct UpgradeCardDef g_upgrades[MAX_UPGRADES];
-static int g_upgradeCount = 0;
+
+
 
 static struct ShopItemDef g_shopItems[MAX_SHOP_ITEMS];
 static int g_shopCount = 0;
+static void initShopItems(void) {
+	g_shopItems[0] = (struct ShopItemDef){
+	   .id = 0,
+	   .name = "生命药水",
+	   .category = 1,
+	   .price = 15,
+	   .effect = UPGRADE_MAX_HP,
+	   .value = 20,
+	   .weaponId = -1,
+	   .desc = "恢复生命上限"
+	};
+	g_shopItems[1] = (struct ShopItemDef){
+	   .id = 1,
+	   .name = "强化剂",
+	   .category = 2,
+	   .price = 25,
+	   .effect = UPGRADE_ATTACK,
+	   .value = 5,
+	   .weaponId = -1,
+	   .desc = "提升攻击力"
+	};
+	g_shopCount = 2;
+}
 
 static struct TutorialStepDef g_tutorialSteps[MAX_TUTORIAL_STEPS];
 static int g_tutorialCount = 0;
-
+static void initTutorialSteps(void) {
+	g_tutorialSteps[0] = (struct TutorialStepDef){
+		.step = 0,
+		.hint = "用 WASD移动"
+	};
+	g_tutorialSteps[1] = (struct TutorialStepDef){
+		.step = 1,
+		.hint = "自动攻击最近的敌人"
+	};
+	g_tutorialSteps[2] = (struct TutorialStepDef){
+		.step = 2,
+		.hint = "自动获得经验和金币"
+	};
+	g_tutorialSteps[3] = (struct TutorialStepDef){
+		.step = 3,
+		.hint = "通关后可在商城购买商品"
+	};
+	g_tutorialCount = 4;
+}
 static struct StoryLineDef g_storyLines[3][MAX_STORY_LINES];
 static int g_storyCount[3] = { 0, 0, 0 };
+static void initStoryLines(void) {
+	g_storyLines[0][0] = (struct StoryLineDef){
+		.storyId = 0,
+		.speaker = "旁白",
+		.text = "欢迎来到肉鸽小游戏！"
+	};
+	g_storyLines[1][0] = (struct StoryLineDef){
+		.storyId = 1,
+		.speaker = "旁白",
+		.text = "恭喜你通关了！"
+	};
+	g_storyLines[2][0] = (struct StoryLineDef){
+		.storyId = 2,
+		.speaker = "旁白",
+		.text = "我还会再回来的！"
+	};
+	g_storyCount[0] = 1;
+	g_storyCount[1] = 1;
+	g_storyCount[2] = 1;
+}
 
 static struct TeamMemberDef g_teamMembers[MAX_TEAM_MEMBERS];
 static int g_teamCount = 0;
+static void initTeamMembers(void) {
+	g_teamMembers[0] = (struct TeamMemberDef){
+		.name = "doge",
+		.duty = "核心循环与结算UI"
+	};
+	g_teamMembers[1] = (struct TeamMemberDef){
+		.name = "tutu",
+		.duty = "全局数据与存档"
+	};
+	g_teamMembers[2] = (struct TeamMemberDef){
+		.name = "eric",
+		.duty = "战斗规则与数值"
+	};
+	g_teamMembers[3] = (struct TeamMemberDef){
+		.name = "远",
+		.duty = "玩家角色控制"
+	};g_teamMembers[4] = (struct TeamMemberDef){
+		.name = "一介愚者",
+		.duty = "敌人与子弹逻辑"
+	};g_teamMembers[5] = (struct TeamMemberDef){
+		.name = "山海",
+		.duty = "主流程控制"
+	};g_teamMembers[6] = (struct TeamMemberDef){
+		.name = "ye",
+		.duty = "升级与暂停UI"
+	};g_teamMembers[7] = (struct TeamMemberDef){
+		.name = ".",
+		.duty = "商店与主菜单"
+	};g_teamMembers[8] = (struct TeamMemberDef){
+		.name = "小铭",
+		.duty = "战斗HUD与选角"
+	};
+	g_teamCount = 9;
+}
 
-/* 作用：初始化并检查所有数据表（现在还是空壳） */
-/* 用到的参数/数据：各配置表数组 g_characters / g_weapons / g_enemies / g_levels / g_upgrades / g_shopItems / g_tutorialSteps / g_storyLines / g_teamMembers 及对应计数
-   要用的函数/取数接口：strcpy / strncpy（用于填名字和说明，string.h）
-   用到的宏/枚举：MAX_CHARACTERS、MAX_WEAPONS、MAX_ENEMIES_DEF、MAX_LEVELS、MAX_UPGRADES、MAX_SHOP_ITEMS、MAX_TUTORIAL_STEPS、MAX_STORY_LINES、MAX_TEAM_MEMBERS、SHOP_ITEM_COUNT、TUTORIAL_ENEMY_COUNT、LEVEL_TIME_MIN_MS、LEVEL_TIME_MAX_MS、UPGRADE_*、SHOP_CAT_*、ENEMY_KIND_*、STORY_ID_*
-*/
+/* 作用：初始化并检查所有数据表 */
 int data_init(void) {
-    /* TODO: 按最终设计表填上面这些数组和计数，并检查编号连续、数量没超上限：
-       - 角色表：填 3 个角色（编号 0~2，g_characterCount = 3，不超过 MAX_CHARACTERS），每个角色固定 1 把初始武器 initWeaponId；
-       - 敌人表：只规划 3 种：近战（ENEMY_KIND_MELEE）、远程（ENEMY_KIND_RANGED）、Boss（ENEMY_KIND_BOSS，就是普通怪放大：血量/攻击/体形填大一些，isBoss=1）；
-       - 关卡表：level 0 教程关 durationMs=0、spawnIntervalMs=0、spawnCount=TUTORIAL_ENEMY_COUNT、totalWaves=0，敌人只放最简单近战小怪；
-         level 1~9 普通关 durationMs 在 LEVEL_TIME_MIN_MS~LEVEL_TIME_MAX_MS（30~60 秒）之间，totalWaves 大于 0（例如第 1 关 5 波递增到第 9 关 10 波），enemyTypeIds 只放近战和远程（enemyTypeCount 不超过 8）；level 10 Boss 关 isBoss=1、durationMs=0、totalWaves=0，只放 Boss；
-         关卡表不再填“过关奖励金币”（过关不发额外金币，金币只来自击杀）；
-       - 商品表：只放武器、药品、强化剂三类商品共 SHOP_ITEM_COUNT（4）件（category 0/1/2，按 categoryTab 过滤显示；每件限购一次，买完标「已售空」）；第 4 类“升级武器”不进商品表；
-       - 剧情表：g_storyLines[0] 开场前情、g_storyLines[1] 胜利结局、g_storyLines[2] 失败鼓励剧情（玩家死亡时自动播放，播完回失败页）；
-       - 强化卡表：effect 只填 7 种（UPGRADE_ATTACK 攻击力 / UPGRADE_ATTACK_SPEED 攻速 / UPGRADE_MAX_HP 生命上限 / UPGRADE_MOVE_SPEED 移速 / UPGRADE_CRIT_RATE 暴击率 / UPGRADE_CRIT_DAMAGE 暴击伤害 / UPGRADE_HP_REGEN 每秒回复），权重和数值按设计表填；
-       - g_tutorialSteps 按 0 移动、1 自动攻击、2 自动获得奖励、3 教程完成填写提示文字 */
-    return 1;
+	initCharacters();
+	initEnemies();
+	initWeapons();
+	initLevels();
+	initTutorialSteps();
+	initStoryLines();
+	initShopItems();
+	initTeamMembers();
+	return 1;
 }
 
 /* 作用：返回现在有几个角色 */
-/* 用到的参数/数据：无
-   要用的函数/取数接口：读取全局计数 g_characterCount
-*/
 int data_character_count(void) {
-    return g_characterCount;
+	return g_characterCount;
 }
 
-/* 作用：按编号找角色配置（现在还是空壳，先返回 NULL） */
-/* 用到的参数/数据：参数 id
-   要用的函数/取数接口：查 g_characters[]、g_characterCount
-   用到的宏/枚举：MAX_CHARACTERS（越界返回 NULL）
-*/
+/* 作用：按编号找角色配置 */
 const struct CharacterDef* data_get_character(int id) {
-    /* TODO: 按 id 在 g_characters 里找；找不到返回 NULL */
-    (void)id;
-    return 0;
+	for (int i = 0; i < g_characterCount; i++) {
+		if (g_characters[i].id == id) {
+			return &g_characters[i];
+		}
+	}
+	return 0;
 }
 
 /* 作用：返回现在有几把武器 */
-/* 用到的参数/数据：无
-   要用的函数/取数接口：读取全局计数 g_weaponCount
-*/
 int data_weapon_count(void) {
-    return g_weaponCount;
+	return g_weaponCount;
 }
 
-/* 作用：按编号找武器配置（现在还是空壳，先返回 NULL） */
-/* 用到的参数/数据：参数 id
-   要用的函数/取数接口：查 g_weapons[]、g_weaponCount
-   用到的宏/枚举：MAX_WEAPONS（越界返回 NULL）
-*/
+/* 作用：按编号找武器配置 */
 const struct WeaponDef* data_get_weapon(int id) {
-    /* TODO: 按 id 在 g_weapons 里找 */
-    (void)id;
-    return 0;
+	for (int i = 0; i < g_weaponCount; i++) {
+		if (g_weapons[i].id == id) {
+			return &g_weapons[i];
+		}
+	}
+	return 0;
 }
 
 /* 作用：返回现在有几种敌人 */
-/* 用到的参数/数据：无
-   要用的函数/取数接口：读取全局计数 g_enemyCount
-*/
 int data_enemy_count(void) {
-    return g_enemyCount;
+	return g_enemyCount;
 }
 
 /* 作用：按编号找敌人配置（现在还是空壳，先返回 NULL） */
-/* 用到的参数/数据：参数 id
-   要用的函数/取数接口：查 g_enemies[]、g_enemyCount
-   用到的宏/枚举：MAX_ENEMIES_DEF（越界返回 NULL）
-*/
 const struct EnemyDef* data_get_enemy(int id) {
-    /* TODO: 按 id 在 g_enemies 里找 */
-    (void)id;
-    return 0;
+	for (int i = 0; i < g_enemyCount; i++) {
+		if (g_enemies[i].id == id) {
+			return &g_enemies[i];
+		}
+	}
+	return 0;
 }
 
 /* 作用：按关卡编号找关卡配置（现在还是空壳，先返回 NULL） */
-/* 用到的参数/数据：参数 level（0 教程关，1~10 正式关）
-   要用的函数/取数接口：查 g_levels[level]
-   用到的宏/枚举：MAX_LEVELS、TOTAL_LEVELS（越界返回 NULL）
-*/
 const struct LevelDef* data_get_level(int level) {
-    /* TODO: 返回 g_levels[level]；越界返回 NULL */
-    (void)level;
-    return 0;
+	for (int i = 0; i < g_levelCount; i++) {
+		if (g_levels[i].id == level) {
+			return &g_levels[i];
+		}
+	}
+	return 0;
 }
 
-/* 作用：返回现在有几张强化卡 */
-/* 用到的参数/数据：无
-   要用的函数/取数接口：读取全局计数 g_upgradeCount
-*/
-int data_upgrade_count(void) {
-    return g_upgradeCount;
-}
 
-/* 作用：按编号找强化卡（现在还是空壳，先返回 NULL） */
-/* 用到的参数/数据：参数 id
-   要用的函数/取数接口：查 g_upgrades[]、g_upgradeCount
-   用到的宏/枚举：MAX_UPGRADES（越界返回 NULL）
-*/
-const struct UpgradeCardDef* data_get_upgrade(int id) {
-    /* TODO: 按 id 在 g_upgrades 里找 */
-    (void)id;
-    return 0;
-}
 
 /* 作用：返回现在有几种商品 */
-/* 用到的参数/数据：无
-   要用的函数/取数接口：读取全局计数 g_shopCount
-*/
 int data_shop_count(void) {
-    return g_shopCount;
+	return g_shopCount;
 }
 
 /* 作用：按编号找商品（现在还是空壳，先返回 NULL） */
-/* 用到的参数/数据：参数 id
-   要用的函数/取数接口：查 g_shopItems[]、g_shopCount
-   用到的宏/枚举：MAX_SHOP_ITEMS（越界返回 NULL）
-*/
 const struct ShopItemDef* data_get_shop_item(int id) {
-    /* TODO: 按 id 在 g_shopItems 里找 */
-    (void)id;
-    return 0;
+	for (int i = 0; i < g_shopCount; i++) {
+		if (g_shopItems[i].id == id) {
+			return &g_shopItems[i];
+		}
+	}
+	(void)id;
+	return 0;
 }
 
 /* 作用：返回教程现在有几步 */
-/* 用到的参数/数据：无
-   要用的函数/取数接口：读取全局计数 g_tutorialCount
-*/
 int data_tutorial_count(void) {
-    return g_tutorialCount;
+	return g_tutorialCount;
 }
 
 /* 作用：按步骤编号找教程步骤（现在还是空壳，先返回 NULL） */
-/* 用到的参数/数据：参数 step
-   要用的函数/取数接口：查 g_tutorialSteps[]、g_tutorialCount
-   用到的宏/枚举：MAX_TUTORIAL_STEPS（越界返回 NULL）
-*/
 const struct TutorialStepDef* data_get_tutorial_step(int step) {
-    /* TODO: 返回 g_tutorialSteps[step]；越界返回 NULL */
-    (void)step;
-    return 0;
+	/* TODO: 返回 g_tutorialSteps[step]// */
+	for (int i = 0; i < g_tutorialCount; i++) {
+		if (g_tutorialSteps[i].step == step) {
+			return &g_tutorialSteps[i];
+		}
+	}
+
+	return 0;
 }
 
-/* 作用：返回某段剧情现在有几句话（storyId 不对返回 0） */
-/* 用到的参数/数据：参数 storyId
-   要用的函数/取数接口：读 g_storyCount[storyId]
-   用到的宏/枚举：STORY_ID_OPENING / STORY_ID_VICTORY / STORY_ID_DEFEAT（0~2）
-*/
+/* 作用：返回某段剧情现在有几句话（storyId 不对返回 0）,剧情待定 */
 int data_story_count(int storyId) {
-    if (storyId < 0 || storyId >= 3) {
-        return 0;
-    }
-    return g_storyCount[storyId];
+	if (storyId < 0 || storyId >= 3) {
+		return 0;
+	}
+	return g_storyCount[storyId];
 }
 
 /* 作用：取某段剧情的第 lineIndex 句话（越界返回 NULL） */
-/* 用到的参数/数据：参数 storyId、lineIndex
-   要用的函数/取数接口：读 g_storyLines[storyId][lineIndex]
-   用到的宏/枚举：MAX_STORY_LINES（越界返回 NULL）
-*/
 const struct StoryLineDef* data_get_story_line(int storyId, int lineIndex) {
-    if (storyId < 0 || storyId >= 3 || lineIndex < 0 || lineIndex >= MAX_STORY_LINES) {
-        return 0;
-    }
-    return &g_storyLines[storyId][lineIndex];
+	if (storyId < 0 || storyId >= 3 || lineIndex < 0 || lineIndex >= MAX_STORY_LINES) {
+		return 0;
+	}
+	return &g_storyLines[storyId][lineIndex];
 }
 
 /* 作用：返回团队现在有几个人 */
-/* 用到的参数/数据：无
-   要用的函数/取数接口：读取全局计数 g_teamCount
-*/
 int data_team_count(void) {
-    return g_teamCount;
+	return g_teamCount;
 }
 
 /* 作用：按顺序取第 index 个团队成员（越界返回 NULL） */
-/* 用到的参数/数据：参数 index
-   要用的函数/取数接口：读 g_teamMembers[index]、g_teamCount
-   用到的宏/枚举：MAX_TEAM_MEMBERS（越界返回 NULL）
-*/
 const struct TeamMemberDef* data_get_team_member(int index) {
-    if (index < 0 || index >= g_teamCount) {
-        return 0;
-    }
-    return &g_teamMembers[index];
+	if (index < 0 || index >= g_teamCount) {
+		return 0;
+	}
+
+	return &g_teamMembers[index];
 }
