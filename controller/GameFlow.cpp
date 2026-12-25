@@ -153,25 +153,35 @@ void flow_select_upgrade(int cardIndex) {
     (void)cardIndex;
 }
 
-/* 作用：打开商店：记下打开前阶段，把 phase 切到 PHASE_SHOP */
+/*-> 作用：打开商店：记下打开前阶段，把 phase 切到 PHASE_SHOP */
 /* 用到的参数/数据：无参数；数据 runtimeData.game.shop.returnPhase / fromLevelEnd / categoryTab、phase
    要用的函数/取数接口：写 shop / phase
    用到的宏/枚举：PHASE_SHOP、PHASE_PAUSE
 */
 void flow_open_shop(void) {
     /* TODO: 记下 returnPhase 和 fromLevelEnd，设 categoryTab=0，把 phase 切到 PHASE_SHOP */
+    struct GameState *state= &runtimeData.game;
+    state->shop.returnPhase = state->phase;
+    state->shop.fromLevelEnd = (state->phase == PHASE_LEVEL_RESULT);
+    state->shop.categoryTab = 0;
+    state->phase = PHASE_SHOP;
 }
 
-/* 作用：关闭商店：回到打开前阶段 */
+/* ->作用：关闭商店：回到打开前阶段 */
 /* 用到的参数/数据：无参数；数据 runtimeData.game.shop.returnPhase / fromLevelEnd、phase
    要用的函数/取数接口：写 phase
    用到的宏/枚举：PHASE_PAUSE、PHASE_BATTLE、PHASE_LEVEL_RESULT
 */
 void flow_close_shop(void) {
     /* TODO: 把 phase 恢复到 returnPhase；如果是关卡结算后进来的，按关卡结束流程走 */
+    struct GameState* state = &runtimeData.game;
+    if (state->shop.fromLevelEnd) {
+        return;
+    }
+    state->phase = state->shop.returnPhase;
 }
 
-/* 作用：商店买东西：扣金币、发货、标记已售空 */
+/* ->作用：商店买东西：扣金币、发货、标记已售空 */
 /* 用到的参数/数据：参数 itemId；数据 runtimeData.game.player.gold / hp / maxHp / weapons、shop.sold[itemId] / categoryTab、phase
    要用的函数/取数接口：data_shop_count、data_get_shop_item(itemId)、rules_heal_amount、player_heal、player_apply_upgrade、player_add_weapon
    用到的宏/枚举：SHOP_ITEM_COUNT、SHOP_CAT_WEAPON / POTION / BOOST、MAX_WEAPON_SLOTS
@@ -180,9 +190,59 @@ void flow_shop_buy(int itemId) {
     /* TODO: 查商品表并检查下标/是否已卖空/金币够不够 → 扣钱 → 按类型发货
        （武器/药品/强化剂/升级武器）→ 设置 shop.sold[itemId]=1 */
     (void)itemId;
+    struct GameState* state = &runtimeData.game;
+    struct Player* player = &state->player;
+    if (itemId < 0 || itemId >= SHOP_ITEM_COUNT || itemId >= data_shop_count()) {
+        return;
+    }
+    if (state->shop.sold[itemId]) {
+        return;
+    }
+    const struct ShopItemDef* item = data_get_shop_item(itemId);
+    if (player->gold < item->price) {
+        return;
+    }
+    if (item->category == SHOP_CAT_POTION) {
+        if (player->hp >= player->maxHp) {
+            return;
+        }
+    }
+    else if (item->category == SHOP_CAT_WEAPON) {
+        if (player->weaponCount >= MAX_WEAPON_SLOTS)
+            return;
+    }
+    player->gold - +item->price;
+    int provide = 1;
+    switch (item->category){
+        case SHOP_CAT_WEAPON: {
+        int weaponlevel;
+        if (item->value > 0)
+            weaponlevel = item->value;
+        else
+            weaponlevel = 1;
+        provide = player_add_weapon(player, item->weaponId, weaponlevel);
+        break;
+    }
+        case SHOP_CAT_POTION: {
+            int heal = rules_heal_amount(player->maxHp, item->value);
+            player_heal(player, heal);
+            break;
+        }
+        case SHOP_CAT_BOOST:
+            player_apply_upgrade(player, item->effect, item->value);
+            break;
+        default:
+            provide = 0;
+            break;
+}
+    if (!provide) {
+        player->gold += item->price;
+        return;
+    }
+    state->shop.sold[itemId] = 1;
 }
 
-/* 作用：商店升级武器：扣金币并提升武器等级 */
+/* ->作用：商店升级武器：扣金币并提升武器等级 */
 /* 用到的参数/数据：参数 weaponSlot；数据 runtimeData.game.player.gold、player.weapons[weaponSlot]
    要用的函数/取数接口：rules_weapon_upgrade_cost(slot->level)、player_upgrade_weapon(&state->player, weaponSlot)
    用到的宏/枚举：MAX_WEAPON_SLOTS、WEAPON_MAX_LEVEL
@@ -190,6 +250,23 @@ void flow_shop_buy(int itemId) {
 void flow_shop_upgrade_weapon(int weaponSlot) {
     /* TODO: 找武器栏里第 weaponSlot 把武器 → 用 rules_weapon_upgrade_cost 算价格 → 检查金币 → 扣钱并升级 */
     (void)weaponSlot;
+    struct GameState* state = &runtimeData.game;
+    struct Player* player = &state->player;
+    struct WeaponSlot* slot;
+    slot = &player->weapons[weaponSlot];
+    if (slot->weaponId = -1)
+        return;
+    if (slot->level >= WEAPON_MAX_LEVEL)
+        return;
+    if (rules_weapon_upgrade_cost(slot->level) < 0)
+        return;
+    if (player->gold < rules_weapon_upgrade_cost(slot->level))
+        return;
+    player->gold -= rules_weapon_upgrade_cost(slot->level);
+    if (!player_upgrade_weapon(player, weaponSlot)) {
+        player->gold += rules_weapon_upgrade_cost(slot->level);
+        return;
+    }
 }
 
 /* 作用：进入下一关：关卡号加 1 并关闭结算标记 */
