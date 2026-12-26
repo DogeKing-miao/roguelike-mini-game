@@ -99,14 +99,16 @@ struct LevelDef {
     int totalWaves;                 /* 普通关一共刷多少波怪：刷完所有波次且场上敌人全清可提前过关；教程关和 Boss 关填 0 */
 };
 
-/* 强化卡配置 */struct UpgradeCardDef { 
-    int id;                         /* 强化卡编号 */    
-    char name[MAX_NAME_LEN];        /* 卡片名字 */    
-    int weight;                     /* 抽卡权重：越大越容易抽到 */    
-    int effect;                     /* 效果类型，取值见 enum UpgradeEffect */    
-    int value;                      /* 效果数值（% 还是点数看 effect） */    
-    int rarity;                     /* 稀有度：0 普通，1 稀有，2 史诗 */    
-    char desc[MAX_TEXT_LEN];        /* 效果说明 */ };
+/* 强化卡配置 */
+struct UpgradeCardDef {
+    int id;                         /* 强化卡编号 */
+    char name[MAX_NAME_LEN];        /* 卡片名字 */
+    int weight;                     /* 抽卡权重：越大越容易抽到 */
+    int effect;                     /* 效果类型，取值见 enum UpgradeEffect */
+    int value;                      /* 效果数值（% 还是点数看 effect） */
+    int rarity;                     /* 稀有度：0 普通，1 稀有，2 史诗 */
+    char desc[MAX_TEXT_LEN];        /* 效果说明 */
+};
 
 /* 商店商品配置（买完直接生效，不放进背包；每件限购一次，买完由 ShopState.sold 标成「已售空」） */
 struct ShopItemDef {

@@ -1,7 +1,3 @@
-/**
- * 文件作用：关卡结算页：显示本关成绩，点击「继续」按钮后由流程决定下一步。
- */
-
 #include <stdio.h>
 #include <easyx.h>
 #include "../Pages.h"
@@ -12,26 +8,66 @@
 #include "../../controller/GameFlow.h"
 #include "../../utils/Audio.h"
 
-/* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
-/* 用到的参数/数据：无参数；本页没有 static 状态需要重置
-*/
 void level_result_page_enter(void) {
-    /* 这一页没有自己的状态要重置 */
 }
 
-/* 作用：每帧画本页界面并处理鼠标点击 */
-/* 用到的参数/数据：参数 dlt；读 runtimeData.game.level / levelKillCount / levelTimeMs / levelGoldGained / phase
-   要用的函数/取数接口：flow_confirm_level_result、view_goto(PAGE_UPGRADE / SHOP / BATTLE / VICTORY)、audio_play_sfx、peekmessage、swprintf、EasyX 绘制函数
-   用到的宏/枚举：TOTAL_LEVELS、PHASE_UPGRADE / SHOP / BATTLE / VICTORY
-*/
 void level_result_page_draw(int dlt) {
-    (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
-    /* TODO 以后要做：
-    1. 从 runtimeData.game 读本关数据（level、levelKillCount、levelTimeMs、levelGoldGained 等，注明过关不发额外金币奖励，金币来自击杀），
-       用 outtextxy 一行一行写出来。
-    2. 画「继续」按钮，鼠标左键点击 → flow_confirm_level_result()。
-    3. 再看 runtimeData.game.phase 跳页：
-       PHASE_UPGRADE → PAGE_UPGRADE；PHASE_SHOP → PAGE_SHOP；
-       PHASE_BATTLE → PAGE_BATTLE；PHASE_VICTORY → PAGE_VICTORY。
-    */
+    (void)dlt;
+    struct GameState* state = &runtimeData.game;
+
+    settextcolor(RGB(0, 0, 0));
+    settextstyle(32, 0, L"微软雅黑");
+    const wchar_t* title = L"关卡结算";
+    outtextxy((WINDOW_WIDTH - textwidth(title)) / 2, 40, title);
+
+    wchar_t line[128];
+    settextstyle(26, 0, L"微软雅黑");
+
+    swprintf_s(line, 128, L"通过关卡：第 %d 关 / %d", state->level, TOTAL_LEVELS);
+    outtextxy((WINDOW_WIDTH - textwidth(line)) / 2, 130, line);
+
+    swprintf_s(line, 128, L"本关击杀：%d 只", state->levelKillCount);
+    outtextxy((WINDOW_WIDTH - textwidth(line)) / 2, 185, line);
+
+    swprintf_s(line, 128, L"本关用时：%.1f 秒", (float)state->levelTimeMs / 1000.0f);
+    outtextxy((WINDOW_WIDTH - textwidth(line)) / 2, 240, line);
+
+    swprintf_s(line, 128, L"获得金币：%d（击杀获得，过关没有额外金币）", state->levelGoldGained);
+    outtextxy((WINDOW_WIDTH - textwidth(line)) / 2, 295, line);
+
+    swprintf_s(line, 128, L"获得经验：%d", state->levelExpGained);
+    outtextxy((WINDOW_WIDTH - textwidth(line)) / 2, 350, line);
+
+    int btnLeft = 520;
+    int btnTop = 480;
+    int btnRight = 760;
+    int btnBottom = 550;
+    setlinecolor(RGB(0, 0, 0));
+    rectangle(btnLeft, btnTop, btnRight, btnBottom);
+    settextcolor(RGB(0, 0, 0));
+    settextstyle(26, 0, L"微软雅黑");
+    const wchar_t* btnText = L"继续";
+    outtextxy(btnLeft + (btnRight - btnLeft - textwidth(btnText)) / 2,
+              btnTop + (btnBottom - btnTop - textheight(btnText)) / 2, btnText);
+
+    ExMessage msg;
+    while (peekmessage(&msg, EX_MOUSE)) {
+        if (msg.message != WM_LBUTTONDOWN) {
+            continue;
+        }
+        if (msg.x >= btnLeft && msg.x <= btnRight && msg.y >= btnTop && msg.y <= btnBottom) {
+            audio_play_sfx("res/sounds/click.wav");
+            flow_confirm_level_result();
+            if (state->phase == PHASE_UPGRADE) {
+                view_goto(PAGE_UPGRADE);
+            } else if (state->phase == PHASE_SHOP) {
+                view_goto(PAGE_SHOP);
+            } else if (state->phase == PHASE_BATTLE) {
+                view_goto(PAGE_BATTLE);
+            } else if (state->phase == PHASE_VICTORY) {
+                view_goto(PAGE_VICTORY);
+            }
+            return;
+        }
+    }
 }
