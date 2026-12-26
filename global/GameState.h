@@ -5,7 +5,9 @@
 #pragma once
 
 #include "Const.h"
-
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* 游戏现在进行到哪一步 */
 enum GamePhase {
     PHASE_IDLE = 0,          /* 还没开局 */
@@ -241,3 +243,6 @@ int game_state_is_battle(const struct GameState* state);
     返回：还没到第 10 关返回 1；否则返回 0。
 */
 int game_state_has_next_level(const struct GameState* state);
+#ifdef __cplusplus
+}
+#endif

@@ -1,9 +1,9 @@
 /**
  * 文件作用：配置数据表的实现：先用空数组占位，提供查表函数；具体数值以后按设计表填进来。
  */
-
+# include<string.h>
 #include "GameData.h"
-
+# include"GameState.h"
  /* 下面都是占位的空表，以后按《角色/武器/敌人/关卡设计表》逐项填 */
 static struct CharacterDef g_characters[MAX_CHARACTERS];
 static int g_characterCount = 0;
@@ -170,8 +170,39 @@ static void initLevels(void) {
 	g_levelCount = 2 + 1;
 }
 
-
-
+struct UpgradeCardDef g_upgrades[MAX_UPGRADES];
+static int g_upgradeCount = 0;
+static void initUpgrades(void) {
+	struct UpgradeCardDef g_upgradeCards[] = {
+	{
+		.id = 0,
+		.name = "利爪",
+		.weight = 25,
+		.effect = EFFECT_ADD_DAMAGE,
+		.value = 3,
+		.rarity = 0,
+		.desc = "攻击力 +3"
+	},
+	{
+		.id = 1,
+		.name = "坚韧外壳",
+		.weight = 15,
+		.effect = EFFECT_ADD_MAX_HP,
+		.value = 15,
+		.rarity = 1,
+		.desc = "最大生命值 +15"
+	},
+	{
+		.id = 2,
+		.name = "疾风步",
+		.weight = 10,
+		.effect = EFFECT_ADD_MOVE_SPEED,
+		.value = 1,
+		.rarity = 2,
+		.desc = "移动速度 +1"
+	}
+	g_upgradeCount = 3;
+	};
 
 static struct ShopItemDef g_shopItems[MAX_SHOP_ITEMS];
 static int g_shopCount = 0;

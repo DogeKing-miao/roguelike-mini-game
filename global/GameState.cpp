@@ -14,10 +14,18 @@
    用到的宏/枚举：PHASE_IDLE、TOTAL_LEVELS（默认 level=1、wantTutorial=1）
 */
 void game_state_init(struct GameState* state) {
-    /* TODO: state 为空直接返回；整块 memset 清零；
-       设默认 phase=PHASE_IDLE、level=1、wantTutorial=1、characterId=0、initWeaponId=0；
-       新局时在这里给随机数设一个默认种子 */
-    (void)state;
+    if (state == NULL)
+        return;
+    // 整块内存清零
+    memset(state, 0, sizeof(struct GameState));
+    // 按要求设置初始值
+    state->phase = PHASE_IDLE;
+    state->level = 1;
+    state->wantTutorial = 1;
+    state->characterId = 0;
+    state->initWeaponId = 0;
+    // 设置随机种子
+    rules_seed();
 }
 
 /* 作用：把玩家和统计复制一份存进 levelStart */
@@ -25,8 +33,15 @@ void game_state_init(struct GameState* state) {
    要用的函数/取数接口：写入 state->levelStart（LevelSnapshot）
 */
 void game_state_save_level_start(struct GameState* state) {
-    /* TODO: state 为空直接返回；把 player、level、killCount、damageDealt、score、elapsedMs 复制到 levelStart */
-    (void)state;
+    if (state == NULL)
+        return;
+	state->levelStart.player = state->player;
+    state->levelStart.level = state->level;
+    state->levelStart.killCount = state->killCount;
+    state->levelStart.damageDealt = state->damageDealt;
+    state->levelStart.score = state->result.score;
+    state->levelStart.totalTimeMs = state->totalTimeMs;
+    state->levelStart.totalGoldEarned = state->totalGoldEarned;
 }
 
 /* 作用：用 levelStart 里的存档恢复玩家和统计 */
@@ -34,8 +49,16 @@ void game_state_save_level_start(struct GameState* state) {
    要用的函数/取数接口：写回 state->player 和相关统计；state->level 保持当前值
 */
 void game_state_restore_level_start(struct GameState* state) {
-    /* TODO: state 为空直接返回；用 levelStart 恢复 player 和各项统计，level 保持当前值 */
-    (void)state;
+    /* state 为空直接返回；用 levelStart 恢复 player 和各项统计，level 保持当前值 */
+    if (state == NULL)
+        return;
+    state->player = state->levelStart.player;
+    state->level = state->levelStart.level;
+    state->killCount = state->levelStart.killCount;
+    state->damageDealt = state->levelStart.damageDealt;
+    state->result.score = state->levelStart.score;
+    state->totalTimeMs = state->levelStart.totalTimeMs;
+    state->totalGoldEarned = state->levelStart.totalGoldEarned;
 }
 
 /* 作用：判断现在是不是战斗阶段 */
@@ -45,7 +68,10 @@ void game_state_restore_level_start(struct GameState* state) {
 */
 int game_state_is_battle(const struct GameState* state) {
     /* TODO: state 非空且 phase == PHASE_BATTLE 时返回 1，否则返回 0 */
-    (void)state;
+    if (state == NULL)
+        return 0;
+    if (state->phase == PHASE_BATTLE)
+        return 1;
     return 0;
 }
 
@@ -56,6 +82,9 @@ int game_state_is_battle(const struct GameState* state) {
 */
 int game_state_has_next_level(const struct GameState* state) {
     /* TODO: state 非空且 level < TOTAL_LEVELS 时返回 1，否则返回 0 */
-    (void)state;
+    if (state == NULL)
+        return 0;
+    if (state->level < TOTAL_LEVELS)
+        return 1;
     return 0;
 }
