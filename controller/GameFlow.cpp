@@ -274,4 +274,34 @@ void flow_shop_upgrade_weapon(int weaponSlot) {
 */
 void flow_enter_next_level(void) {
     /* TODO: 关卡号加 1，关闭 fromLevelEnd，按新关卡初始化敌人/子弹/倒计时并切到对应阶段 */
+    
+    //获取游戏状态
+    struct GameState* state = &runtimeData.game;
+        
+    //关卡号加 1
+    state->level++;
+
+    //关闭 fromLevelEnd
+    state->shop.fromLevelEnd = 0;
+
+    //按新关卡初始化敌人/子弹/倒计时并切到对应阶段
+    enemy_clear_all(state);
+    bullet_clear_all(state);
+    state->levelTimeMs = 0;
+    state->levelRemainMs = data_get_level(state->level)->durationMs;
+    state->spawnTimerMs = 0;
+    state->wavesSpawned = 0;
+    state->levelKillCount = 0;
+    state->levelExpGained = 0;
+    state->levelGoldGained = 0;
+    state->phase = PHASE_BATTLE;
+
+    //计算玩家进入下一关应该恢复的生命值，回血
+    int healAmount = rules_heal_amount(state->player.maxHp, LEVEL_START_HEAL_PERCENT);
+    player_heal(&state->player, healAmount);
+
+    //保存关卡开始状态
+    game_state_save_level_start(state);
+
+    //可能缺少第一波刷怪和波次计数，待讨论
 }
