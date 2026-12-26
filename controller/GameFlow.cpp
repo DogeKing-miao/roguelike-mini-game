@@ -56,6 +56,9 @@ void flow_update(int dlt) {
 */
 void flow_move_player(int dirX, int dirY, int dlt) {
     /* TODO: 只在 PHASE_BATTLE 或 PHASE_TUTORIAL 阶段调用 player_move(state, dirX, dirY, dlt) */
+    if (runtimeData.game.phase == PHASE_BATTLE || runtimeData.game.phase == PHASE_TUTORIAL) {
+        player_move(&runtimeData.game, dirX, dirY, dlt);
+    }
     (void)dirX;
     (void)dirY;
     (void)dlt;
@@ -102,6 +105,10 @@ void flow_tutorial_skip(void) {
 void flow_pause(void) {
     /* TODO: 只有 PHASE_BATTLE / PHASE_TUTORIAL 能暂停；先把当前 phase 记到 pausedFromPhase，
        再把 phase 设成 PHASE_PAUSE（暂停期间不计时） */
+    if (runtimeData.game.phase == PHASE_BATTLE || runtimeData.game.phase == PHASE_TUTORIAL) {
+        runtimeData.game.pausedFromPhase = runtimeData.game.phase;
+        runtimeData.game.phase = PHASE_PAUSE;
+    }
 }
 
 /* 作用：从暂停恢复：把 phase 切回暂停前的阶段 */
@@ -111,6 +118,9 @@ void flow_pause(void) {
 */
 void flow_resume(void) {
     /* TODO: 当前是 PHASE_PAUSE 时，把 phase 恢复成 pausedFromPhase */
+    if (runtimeData.game.phase == PHASE_PAUSE){
+       runtimeData.game.phase = runtimeData.game.pausedFromPhase;
+    }
 }
 
 /* 作用：重新开始本关：用本关开始时的存档恢复，清空敌人和子弹，回到暂停前阶段 */
