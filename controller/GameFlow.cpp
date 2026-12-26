@@ -214,6 +214,19 @@ void flow_abandon_game(void) {
 */
 void flow_confirm_level_result(void) {
     /* TODO: 根据是否还有下一关决定后续 phase/页面，并重置本关临时统计 */
+    struct GameState* state = &runtimeData.game;
+    if(state->pendingUpgrades > 0) 
+    {
+        //标记本次强化来自关卡结算
+        state->upgrade.fromLevelEnd = 1;
+        //游戏阶段切换到强化阶段
+        state->phase = PHASE_UPGRADE;
+    } else {
+        //标记本次进入商店来自关卡结算
+        state->shop.fromLevelEnd = 1;
+        //游戏阶段切换到商店阶段
+        state->phase = PHASE_SHOP;
+    }
 }
 
 /* 作用：升级三选一：检查下标并应用选中的强化卡 */
