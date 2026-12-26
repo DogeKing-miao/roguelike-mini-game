@@ -4,240 +4,93 @@
 
 #include "GameData.h"
 
- /* 下面都是占位的空表，以后按《角色/武器/敌人/关卡设计表》逐项填 */
 static struct CharacterDef g_characters[MAX_CHARACTERS];
 static int g_characterCount = 0;
+
 static void initCharacters(void) {
-	g_characters[0] = (struct CharacterDef){
-		.id = 0,
-		.name = "探险者",
-		.maxHp = 100,
-		.moveSpeed = 5,
-		.attackSpeedPercent = 100,
-		.damage = 10,
-		.critRate = 10,
-		.critDamage = 150,
-		.hpRegen = 1,
-		.initWeaponId = 0,
-		.talentDesc = "均衡，易上手"
-	};
-	g_characters[1] = (struct CharacterDef){
-	   .id = 1,
-	   .name = "重甲骑士",
-	   .maxHp = 160,
-	   .moveSpeed = 3,
-	   .attackSpeedPercent = 90,
-	   .damage = 14,
-	   .critRate = 5,
-	   .critDamage = 130,
-	   .hpRegen = 2,
-	   .initWeaponId = 1,
-	   .talentDesc = "生命高，回血快"
-	};
-	g_characters[2] = (struct CharacterDef){
-	   .id = 2,
-	   .name = "吟游诗人",
-	   .maxHp = 70,
-	   .moveSpeed = 7,
-	   .attackSpeedPercent = 130,
-	   .damage = 7,
-	   .critRate = 25,
-	   .critDamage = 200,
-	   .hpRegen = 0,
-   .initWeaponId = 2,
-   .talentDesc = "高爆高速，容错低"
-	};
+	g_characters[0] = { 0, "探险者", 100, 5, 100, 10, 10, 150, 1, 0, "均衡，易上手" };
+	g_characters[1] = { 1, "重甲骑士", 160, 3, 90, 14, 5, 130, 2, 1, "生命高，回血快" };
+	g_characters[2] = { 2, "吟游诗人", 70, 7, 130, 7, 25, 200, 0, 2, "高爆高速，容错低" };
 	g_characterCount = 3;
 }
 
 static struct WeaponDef g_weapons[MAX_WEAPONS];
 static int g_weaponCount = 0;
+
 static void initWeapons(void) {
-	g_weapons[0] = (struct WeaponDef){
-		.id = 0,
-		.name = "短剑",
-		.damage = 10,
-		.cooldownMs = 500,
-		.range = 50.0f,
-		.isRanged = 0,
-		.bulletSpeed = 0.0f,
-		.maxLevel = WEAPON_MAX_LEVEL,
-		.desc = "近战武器，均衡"
-	};
-	g_weapons[1] = (struct WeaponDef){
-	   .id = 1,
-	   .name = "战锤",
-	   .damage = 14,
-	   .cooldownMs = 600,
-	   .range = 60.0f,
-	   .isRanged = 0,
-	   .bulletSpeed = 0.0f,
-	   .maxLevel = WEAPON_MAX_LEVEL,
-	   .desc = "近战武器，伤害高"
-	};
-	g_weapons[2] = (struct WeaponDef){
-	   .id = 2,
-	   .name = "长弓",
-	   .damage = 7,
-	   .cooldownMs = 400,
-	   .range = 200.0f,
-	   .isRanged = 1,
-	   .bulletSpeed = 300.0f,
-	   .maxLevel = WEAPON_MAX_LEVEL,
-	   .desc = "远程武器，攻速快"
-	};
+	g_weapons[0] = { 0, "短剑", 10, 500, 50.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "近战武器，均衡" };
+	g_weapons[1] = { 1, "战锤", 14, 600, 60.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "近战武器，伤害高" };
+	g_weapons[2] = { 2, "长弓", 7, 400, 200.0f, 1, 300.0f, WEAPON_MAX_LEVEL, "远程武器，攻速快" };
 	g_weaponCount = 3;
 }
 
 static struct EnemyDef g_enemies[MAX_ENEMIES_DEF];
 static int g_enemyCount = 0;
+
 static void initEnemies(void) {
-	g_enemies[0] = (struct EnemyDef){
-		.id = 0,
-		.name = "小怪",
-		.kind = ENEMY_KIND_MELEE,
-		.maxHp = 30,
-		.atk = 5,
-		.moveSpeed = 2.0f,
-		.radius = 15.0f,
-		.expReward = 10,
-		.goldReward = 5,
-		.isBoss = 0,
-		.desc = "最简单的小怪"
-	};
-	g_enemies[1] = (struct EnemyDef){
-	   .id = 1,
-	   .name = "弓箭手",
-	   .kind = ENEMY_KIND_RANGED,
-	   .maxHp = 20,
-	   .atk = 4,
-	   .moveSpeed = 1.5f,
-	   .radius = 15.0f,
-	   .expReward = 12,
-	   .goldReward = 6,
-	   .isBoss = 0,
-	   .desc = "远程攻击的小怪"
-	};
-	g_enemies[2] = (struct EnemyDef){
-	   .id = 2,
-	   .name = "Boss",
-	   .kind = ENEMY_KIND_BOSS,
-	   .maxHp = 200,
-	   .atk = 20,
-	   .moveSpeed = 1.0f,
-	   .radius = 30.0f,
-	   .expReward = 100,
-	   .goldReward = 50,
-	   .isBoss = 1,
-	   .desc = "最终 Boss，血厚攻高"
-	};
+	g_enemies[0] = { 0, "小怪", ENEMY_KIND_MELEE, 30, 5, 2.0f, 15.0f, 10, 5, 0, "最简单的小怪" };
+	g_enemies[1] = { 1, "弓箭手", ENEMY_KIND_RANGED, 20, 4, 1.5f, 15.0f, 12, 6, 0, "远程攻击的小怪" };
+	g_enemies[2] = { 2, "Boss", ENEMY_KIND_BOSS, 200, 20, 1.0f, 30.0f, 100, 50, 1, "最终 Boss，血厚攻高" };
 	g_enemyCount = 3;
 }
 
 static struct LevelDef g_levels[MAX_LEVELS];
 static int g_levelCount = 0;
+
 static void initLevels(void) {
-	g_levels[0] = (struct LevelDef){
-		.id = 0,
-		.isBoss = 0,
-		.durationMs = 0,
-		.spawnIntervalMs = 0,
-		.spawnCount = TUTORIAL_ENEMY_COUNT,
-		.totalWaves = 0,
-		.enemyTypeCount = 1,
-		.enemyTypeIds = { 0 }
-	};
-	g_levels[1] = (struct LevelDef){
-		.id = 1,
-		.isBoss = 0,
-		.durationMs = 30000,
-		.spawnIntervalMs = 5000,
-		.spawnCount = 3,
-		.totalWaves = 5,
-		.enemyTypeCount = 2,
-		.enemyTypeIds = { 0, 1 }
-	};
-	g_levels[2] = (struct LevelDef){
-		.id = 2,
-		.isBoss = 1,
-		.durationMs = 0,
-		.spawnIntervalMs = 0,
-		.spawnCount = 1,
-		.totalWaves = 0,
-		.enemyTypeCount = 1,
-		.enemyTypeIds = { 2 }
-	};
-	g_levelCount = 2 + 1;
+	g_levels[0] = { 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT, { 0 }, 1, 0 };
+	g_levels[1] = { 1, 0, 30000, 5000, 3, { 0, 1 }, 2, 5 };
+	g_levels[2] = { 2, 1, 0, 0, 1, { 2 }, 1, 0 };
+	g_levelCount = 3;
 }
 
+static struct UpgradeCardDef g_upgrades[MAX_UPGRADES];
+static int g_upgradeCount = 0;
 
-
+static void initUpgrades(void) {
+	g_upgrades[0] = { 0, "锋利打磨", 10, UPGRADE_ATTACK, 15, 0, "攻击力 +15%" };
+	g_upgrades[1] = { 1, "狂暴战意", 5, UPGRADE_ATTACK, 30, 2, "攻击力 +30%" };
+	g_upgrades[2] = { 2, "疾风连击", 10, UPGRADE_ATTACK_SPEED, 15, 0, "攻击速度 +15%" };
+	g_upgrades[3] = { 3, "迅捷如风", 6, UPGRADE_ATTACK_SPEED, 30, 1, "攻击速度 +30%" };
+	g_upgrades[4] = { 4, "强壮体魄", 10, UPGRADE_MAX_HP, 25, 0, "生命上限 +25，并回复 25 点生命" };
+	g_upgrades[5] = { 5, "巨人之心", 4, UPGRADE_MAX_HP, 60, 2, "生命上限 +60，并回复 60 点生命" };
+	g_upgrades[6] = { 6, "轻盈步伐", 8, UPGRADE_MOVE_SPEED, 10, 0, "移动速度 +10%" };
+	g_upgrades[7] = { 7, "致命直觉", 8, UPGRADE_CRIT_RATE, 8, 0, "暴击率 +8%（最高 100%）" };
+	g_upgrades[8] = { 8, "鹰眼", 4, UPGRADE_CRIT_RATE, 15, 1, "暴击率 +15%（最高 100%）" };
+	g_upgrades[9] = { 9, "残暴打击", 8, UPGRADE_CRIT_DAMAGE, 25, 0, "暴击伤害 +25%" };
+	g_upgrades[10] = { 10, "处决者", 4, UPGRADE_CRIT_DAMAGE, 60, 2, "暴击伤害 +60%" };
+	g_upgrades[11] = { 11, "生命汲取", 7, UPGRADE_HP_REGEN, 1, 1, "每秒回复 +1 点生命" };
+	g_upgrades[12] = { 12, "不息生机", 4, UPGRADE_HP_REGEN, 2, 2, "每秒回复 +2 点生命" };
+	g_upgradeCount = 13;
+}
 
 static struct ShopItemDef g_shopItems[MAX_SHOP_ITEMS];
 static int g_shopCount = 0;
+
 static void initShopItems(void) {
-	g_shopItems[0] = (struct ShopItemDef){
-	   .id = 0,
-	   .name = "生命药水",
-	   .category = 1,
-	   .price = 15,
-	   .effect = UPGRADE_MAX_HP,
-	   .value = 20,
-	   .weaponId = -1,
-	   .desc = "恢复生命上限"
-	};
-	g_shopItems[1] = (struct ShopItemDef){
-	   .id = 1,
-	   .name = "强化剂",
-	   .category = 2,
-	   .price = 25,
-	   .effect = UPGRADE_ATTACK,
-	   .value = 5,
-	   .weaponId = -1,
-	   .desc = "提升攻击力"
-	};
+	g_shopItems[0] = { 0, "生命药水", 1, 15, UPGRADE_MAX_HP, 20, -1, "恢复生命上限" };
+	g_shopItems[1] = { 1, "强化剂", 2, 25, UPGRADE_ATTACK, 5, -1, "提升攻击力" };
 	g_shopCount = 2;
 }
 
 static struct TutorialStepDef g_tutorialSteps[MAX_TUTORIAL_STEPS];
 static int g_tutorialCount = 0;
+
 static void initTutorialSteps(void) {
-	g_tutorialSteps[0] = (struct TutorialStepDef){
-		.step = 0,
-		.hint = "用 WASD移动"
-	};
-	g_tutorialSteps[1] = (struct TutorialStepDef){
-		.step = 1,
-		.hint = "自动攻击最近的敌人"
-	};
-	g_tutorialSteps[2] = (struct TutorialStepDef){
-		.step = 2,
-		.hint = "自动获得经验和金币"
-	};
-	g_tutorialSteps[3] = (struct TutorialStepDef){
-		.step = 3,
-		.hint = "通关后可在商城购买商品"
-	};
+	g_tutorialSteps[0] = { 0, "用 WASD移动" };
+	g_tutorialSteps[1] = { 1, "自动攻击最近的敌人" };
+	g_tutorialSteps[2] = { 2, "自动获得经验和金币" };
+	g_tutorialSteps[3] = { 3, "通关后可在商城购买商品" };
 	g_tutorialCount = 4;
 }
+
 static struct StoryLineDef g_storyLines[3][MAX_STORY_LINES];
 static int g_storyCount[3] = { 0, 0, 0 };
+
 static void initStoryLines(void) {
-	g_storyLines[0][0] = (struct StoryLineDef){
-		.storyId = 0,
-		.speaker = "旁白",
-		.text = "欢迎来到肉鸽小游戏！"
-	};
-	g_storyLines[1][0] = (struct StoryLineDef){
-		.storyId = 1,
-		.speaker = "旁白",
-		.text = "恭喜你通关了！"
-	};
-	g_storyLines[2][0] = (struct StoryLineDef){
-		.storyId = 2,
-		.speaker = "旁白",
-		.text = "我还会再回来的！"
-	};
+	g_storyLines[0][0] = { 0, "旁白", "欢迎来到肉鸽小游戏！" };
+	g_storyLines[1][0] = { 1, "旁白", "恭喜你通关了！" };
+	g_storyLines[2][0] = { 2, "旁白", "我还会再回来的！" };
 	g_storyCount[0] = 1;
 	g_storyCount[1] = 1;
 	g_storyCount[2] = 1;
@@ -245,38 +98,17 @@ static void initStoryLines(void) {
 
 static struct TeamMemberDef g_teamMembers[MAX_TEAM_MEMBERS];
 static int g_teamCount = 0;
+
 static void initTeamMembers(void) {
-	g_teamMembers[0] = (struct TeamMemberDef){
-		.name = "doge",
-		.duty = "核心循环与结算UI"
-	};
-	g_teamMembers[1] = (struct TeamMemberDef){
-		.name = "tutu",
-		.duty = "全局数据与存档"
-	};
-	g_teamMembers[2] = (struct TeamMemberDef){
-		.name = "eric",
-		.duty = "战斗规则与数值"
-	};
-	g_teamMembers[3] = (struct TeamMemberDef){
-		.name = "远",
-		.duty = "玩家角色控制"
-	};g_teamMembers[4] = (struct TeamMemberDef){
-		.name = "一介愚者",
-		.duty = "敌人与子弹逻辑"
-	};g_teamMembers[5] = (struct TeamMemberDef){
-		.name = "山海",
-		.duty = "主流程控制"
-	};g_teamMembers[6] = (struct TeamMemberDef){
-		.name = "ye",
-		.duty = "升级与暂停UI"
-	};g_teamMembers[7] = (struct TeamMemberDef){
-		.name = ".",
-		.duty = "商店与主菜单"
-	};g_teamMembers[8] = (struct TeamMemberDef){
-		.name = "小铭",
-		.duty = "战斗HUD与选角"
-	};
+	g_teamMembers[0] = { "doge", "核心循环与结算UI" };
+	g_teamMembers[1] = { "tutu", "全局数据与存档" };
+	g_teamMembers[2] = { "eric", "战斗规则与数值" };
+	g_teamMembers[3] = { "远", "玩家角色控制" };
+	g_teamMembers[4] = { "一介愚者", "敌人与子弹逻辑" };
+	g_teamMembers[5] = { "山海", "主流程控制" };
+	g_teamMembers[6] = { "ye", "升级与暂停UI" };
+	g_teamMembers[7] = { ".", "商店与主菜单" };
+	g_teamMembers[8] = { "小铭", "战斗HUD与选角" };
 	g_teamCount = 9;
 }
 
@@ -286,6 +118,7 @@ int data_init(void) {
 	initEnemies();
 	initWeapons();
 	initLevels();
+	initUpgrades();
 	initTutorialSteps();
 	initStoryLines();
 	initShopItems();
@@ -328,7 +161,7 @@ int data_enemy_count(void) {
 	return g_enemyCount;
 }
 
-/* 作用：按编号找敌人配置（现在还是空壳，先返回 NULL） */
+/* 作用：按编号找敌人配置 */
 const struct EnemyDef* data_get_enemy(int id) {
 	for (int i = 0; i < g_enemyCount; i++) {
 		if (g_enemies[i].id == id) {
@@ -338,7 +171,7 @@ const struct EnemyDef* data_get_enemy(int id) {
 	return 0;
 }
 
-/* 作用：按关卡编号找关卡配置（现在还是空壳，先返回 NULL） */
+/* 作用：按关卡编号找关卡配置 */
 const struct LevelDef* data_get_level(int level) {
 	for (int i = 0; i < g_levelCount; i++) {
 		if (g_levels[i].id == level) {
@@ -348,21 +181,33 @@ const struct LevelDef* data_get_level(int level) {
 	return 0;
 }
 
+/* 作用：返回现在有几张强化卡 */
+int data_upgrade_count(void) {
+	return g_upgradeCount;
+}
 
+/* 作用：按编号找强化卡配置 */
+const struct UpgradeCardDef* data_get_upgrade(int id) {
+	for (int i = 0; i < g_upgradeCount; i++) {
+		if (g_upgrades[i].id == id) {
+			return &g_upgrades[i];
+		}
+	}
+	return 0;
+}
 
 /* 作用：返回现在有几种商品 */
 int data_shop_count(void) {
 	return g_shopCount;
 }
 
-/* 作用：按编号找商品（现在还是空壳，先返回 NULL） */
+/* 作用：按编号找商品 */
 const struct ShopItemDef* data_get_shop_item(int id) {
 	for (int i = 0; i < g_shopCount; i++) {
 		if (g_shopItems[i].id == id) {
 			return &g_shopItems[i];
 		}
 	}
-	(void)id;
 	return 0;
 }
 
@@ -371,15 +216,13 @@ int data_tutorial_count(void) {
 	return g_tutorialCount;
 }
 
-/* 作用：按步骤编号找教程步骤（现在还是空壳，先返回 NULL） */
+/* 作用：按步骤编号找教程步骤 */
 const struct TutorialStepDef* data_get_tutorial_step(int step) {
-	/* TODO: 返回 g_tutorialSteps[step]// */
 	for (int i = 0; i < g_tutorialCount; i++) {
 		if (g_tutorialSteps[i].step == step) {
 			return &g_tutorialSteps[i];
 		}
 	}
-
 	return 0;
 }
 
@@ -409,6 +252,5 @@ const struct TeamMemberDef* data_get_team_member(int index) {
 	if (index < 0 || index >= g_teamCount) {
 		return 0;
 	}
-
 	return &g_teamMembers[index];
 }

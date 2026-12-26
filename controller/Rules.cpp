@@ -145,7 +145,8 @@ int rules_level_pass(const struct GameState* state) {
     /* TODO: 玩家活着；普通关（倒计时 30~60 秒）在 levelRemainMs 归零时过关，
        或者 wavesSpawned >= 关卡表 totalWaves 且场上无活敌时提前过关；
        Boss 关不看时间，只看 Boss 是否被击败 */
-
+    (void)state;
+    return 0;
 }
 
 /* 作用：算评级（先返回 3=C） */
@@ -154,7 +155,9 @@ int rules_level_pass(const struct GameState* state) {
 */
 int rules_rating(int elapsedMs, int hitCount) {
     /* TODO: 按用时和受击次数分档返回 0=S / 1=A / 2=B / 3=C */
-
+    (void)elapsedMs;
+    (void)hitCount;
+    return 3;
 }
 
 /* 作用：算本局得分 */
