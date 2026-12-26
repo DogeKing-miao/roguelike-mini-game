@@ -45,8 +45,13 @@ void main_menu_page_draw(int dlt) {
     5. 弹窗打开时只处理弹窗里的鼠标点击：
        点「确定」→ game_runtime_request_exit()；点「取消」→ exitDialogVisible = 0。
     */
+<<<<<<< Updated upstream
     int screenW = GetSystemMetrics(SM_CXSCREEN);
     int screenH = GetSystemMetrics(SM_CYSCREEN);
+=======
+    int screenW = WINDOW_WIDTH;
+    int screenH = WINDOW_HEIGHT;
+>>>>>>> Stashed changes
     initgraph(screenW, screenH, EX_SHOWCONSOLE);
     BeginBatchDraw();
     ExMessage msg;
