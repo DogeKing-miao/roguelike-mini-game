@@ -11,6 +11,67 @@
 #include "../global/GameData.h"
 #include "../global/GameRunTimeData.h"
 
+/**
+ * 作用：初始化指定关卡的战斗状态
+ * 参数：level 关卡编号
+ */
+static void flow_begin_level(int level,int isneedSave) 
+{
+   //获取当前游戏状态的地址
+   struct GameState* state = &runtimeData.game;
+
+   //根据关卡编号获取关卡配置
+   const struct LevelDef* levelDef = data_get_level(level);
+   if(levelDef == NULL)
+   {
+       return; // 关卡配置为空，直接返回
+   }
+   state->level = level;
+
+   //根据关卡配置初始化关卡相关数据
+   state->levelRemainMs = levelDef->durationMs;
+
+   //设置是否为boss关卡
+   state->isBossLevel = levelDef->isBoss;
+
+   //清空场上的敌人
+   enemy_clear_all(state);
+
+   //清空场上的子弹
+   bullet_clear_all(state);
+
+   //重置关卡相关计时器
+   state->spawnTimerMs = 0;
+   state->wavesSpawned = 0;
+   state->levelKillCount = 0;
+   state->levelExpGained = 0;
+   state->isTutorial = 0;
+   state->levelGoldGained = 0;
+   state->finished = 0;
+   state->levelTimeMs = 0;
+
+   //是否需要保存本关卡进度
+   if(isneedSave == 1)
+   {
+      //从第二关开始进入新关卡回血？
+      if(level > 1)
+      {
+          //计算应该恢复的血量
+          int healAmount = rules_heal_amount(state->player.maxHp, LEVEL_START_HEAL_PERCENT);
+
+          //给玩家回血
+          player_heal(&state->player, healAmount);
+
+      }
+      //保存状态
+      game_state_save_level_start(state);
+   }
+
+   //生成本关卡第一波敌人
+   enemy_spawn_batch(state);
+
+   state->phase = PHASE_BATTLE;
+}
 /* 作用：开始新一局：清空旧数据，初始化玩家，记下新老玩家选择，进入开场剧情 */
 /* 用到的参数/数据：参数 characterId、wantTutorial；数据 runtimeData.game
    要用的函数/取数接口：game_state_init、data_get_character(characterId)、player_init
@@ -47,9 +108,8 @@ void flow_start_new_game(int characterId, int wantTutorial) {
 
     //！！！本轮不走剧情和教程直接进入第一关，后续再考虑相关内容！！！
 
-    //设置当前关卡为第一关
-    state->level = 1;
-    state->phase = PHASE_BATTLE;
+   //初始化第一关
+   flow_begin_level(1, 1);
 
     //占位 不想删
     (void)characterId;
@@ -173,25 +233,8 @@ void flow_restart_level(void) {
    //恢复本关开始时的存档
    game_state_restore_level_start(state);
    
-   //清空敌人和子弹
-   enemy_clear_all(state);
-   bullet_clear_all(state);
-
-   //解除游戏结束标记
-   state->finished = 0;
-
-   //重新进入正式战斗阶段
-   state->phase = PHASE_BATTLE;
-
-   //重置本关计时/刷怪状态
-   state->levelTimeMs = 0;
-   state->levelRemainMs = levelDef->durationMs;
-   state->spawnTimerMs = 0;
-   state->wavesSpawned = 0;
-   state->levelKillCount = 0;
-   state->levelExpGained = 0;
-   state->levelGoldGained = 0;
-
+   //重新初始化当前关卡
+   flow_begin_level(state->level, 0);
    //TODO: 重新生成第一波敌人，待确认波次计数的负责方
    //TODO: 待确认重开本关时商店购买状态是否需要回滚
 }
@@ -291,30 +334,13 @@ void flow_enter_next_level(void) {
     //获取游戏状态
     struct GameState* state = &runtimeData.game;
         
-    //关卡号加 1
-    state->level++;
+    //计算下一关的编号
+    int nextLevel = state->level + 1;
 
-    //关闭 fromLevelEnd
-    state->shop.fromLevelEnd = 0;
+    //初始化下一关
+    flow_begin_level(nextLevel, 1);
 
-    //按新关卡初始化敌人/子弹/倒计时并切到对应阶段
-    enemy_clear_all(state);
-    bullet_clear_all(state);
-    state->levelTimeMs = 0;
-    state->levelRemainMs = data_get_level(state->level)->durationMs;
-    state->spawnTimerMs = 0;
-    state->wavesSpawned = 0;
-    state->levelKillCount = 0;
-    state->levelExpGained = 0;
-    state->levelGoldGained = 0;
-    state->phase = PHASE_BATTLE;
-
-    //计算玩家进入下一关应该恢复的生命值，回血
-    int healAmount = rules_heal_amount(state->player.maxHp, LEVEL_START_HEAL_PERCENT);
-    player_heal(&state->player, healAmount);
-
-    //保存关卡开始状态
-    game_state_save_level_start(state);
-
-    //可能缺少第一波刷怪和波次计数，待讨论
+    //进入下一关之后关闭商店结算标记
+    if(state->level == nextLevel)
+        state->shop.fromLevelEnd = 0; 
 }
