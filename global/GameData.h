@@ -12,13 +12,13 @@
 #define MAX_WEAPONS 8               /* 武器最多 8 把 */
 #define MAX_ENEMIES_DEF 12          /* 敌人种类最多 12 种 */
 #define MAX_LEVELS (TOTAL_LEVELS + 1)   /* 关卡表最多 11 条：0 教程关，1~10 正式关 */
-#define MAX_UPGRADES 16             /* 强化卡最多 16 张 */
+
 #define MAX_SHOP_ITEMS 16           /* 商品最多 16 种 */
 #define MAX_TUTORIAL_STEPS 4        /* 教程最多 4 步 */
 #define MAX_STORY_LINES 8           /* 每段剧情最多 8 句 */
 #define MAX_TEAM_MEMBERS 12         /* 制作团队最多 12 人 */
 
-/* 强化卡的效果类型（UpgradeCardDef.effect 只填这 7 种：攻击力、攻速、生命上限、移速、暴击率、暴击伤害、每秒回复） */
+/* 商品的效果类型（UpgradeCardDef.effect 只填这 7 种：攻击力、攻速、生命上限、移速、暴击率、暴击伤害、每秒回复） */
 enum UpgradeEffect {
     UPGRADE_ATTACK = 0,        /* 攻击力加成（%） */
     UPGRADE_ATTACK_SPEED = 1,  /* 攻速加成（%） */
@@ -99,16 +99,7 @@ struct LevelDef {
     int totalWaves;                 /* 普通关一共刷多少波怪：刷完所有波次且场上敌人全清可提前过关；教程关和 Boss 关填 0 */
 };
 
-/* 强化卡配置 */
-struct UpgradeCardDef {
-    int id;                         /* 强化卡编号 */
-    char name[MAX_NAME_LEN];        /* 卡片名字 */
-    int weight;                     /* 抽卡权重：越大越容易抽到 */
-    int effect;                     /* 效果类型，取值见 enum UpgradeEffect */
-    int value;                      /* 效果数值（% 还是点数看 effect） */
-    int rarity;                     /* 稀有度：0 普通，1 稀有，2 史诗 */
-    char desc[MAX_TEXT_LEN];        /* 效果说明 */
-};
+
 
 /* 商店商品配置（买完直接生效，不放进背包；每件限购一次，买完由 ShopState.sold 标成「已售空」） */
 struct ShopItemDef {
