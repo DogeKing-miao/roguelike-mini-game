@@ -63,15 +63,18 @@ static void game_core_end(void) {
 }
 
 /* 作用：游戏主循环：初始化 → 每帧推进流程并画当前页 → 切页 → 控制帧率 → 关窗口 */
-/* 用到的参数/数据：参数 initial_page；数据 runtimeData（isExit、currentPage）、previous / frameStart / dlt、SettingsData
-   要用的函数/取数接口：data_init、rules_seed(GetTickCount64())、audio_init、settings_load、audio_set_enabled、audio_set_volume、audio_shutdown、game_runtime_init、game_core_setup、view_goto、view_apply_pending、flow_update、view_draw_current、GetTickCount64、BeginBatchDraw、cleardevice、EndBatchDraw、Sleep
-   用到的宏/枚举：PAGE_NONE、HEARTBEAT_MS、WINDOW_WIDTH、WINDOW_HEIGHT、SettingsData.musicOn / musicVolume / sfxOn / sfxVolume
+/* 用到的参数/数据：参数 initial_page；数据 runtimeData（isExit、currentPage）、previous / frameStart / dlt
+   要用的函数/取数接口：data_init、rules_seed(GetTickCount64())、game_runtime_init、game_core_setup、view_goto、view_apply_pending、flow_update、view_draw_current、GetTickCount64、BeginBatchDraw、cleardevice、EndBatchDraw、Sleep
+   用到的宏/枚举：PAGE_NONE、HEARTBEAT_MS、WINDOW_WIDTH、WINDOW_HEIGHT
 */
 void game_core_start(enum PageId initial_page) {
-    /* TODO: 启动接线（按顺序做）：
-       1. data_init() 检查配置表是否合法；
-       2. rules_seed(GetTickCount64()) 设随机种子；
-       3. audio_init() 初始化声音，并用 settings_load 读取 settings.cfg，调 audio_set_enabled / audio_set_volume 把开关和音量应用上 */
+    /* 本轮只接数据初始化和随机种子；声音/设置不在本轮范围。 */
+    if (!data_init()) {
+        MessageBoxW(NULL, L"配置表初始化失败，请检查 GameData.cpp 的数据表。", L"肉鸽小游戏", MB_OK | MB_ICONERROR);
+        return;
+    }
+    rules_seed((unsigned int)GetTickCount64());
+
     game_runtime_init();        /* 共用数据清零 */
     game_core_setup();          /* 开窗口 */
     view_goto(initial_page);    /* 记下第一页 */
@@ -98,6 +101,6 @@ void game_core_start(enum PageId initial_page) {
         }
     }
 
-    /* TODO: 关窗口前调 audio_shutdown() 停止并释放声音资源 */
+    /* 本轮不接声音，因此不调用 audio_shutdown()。 */
     game_core_end();
 }

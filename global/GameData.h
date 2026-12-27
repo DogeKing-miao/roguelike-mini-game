@@ -18,7 +18,7 @@
 #define MAX_STORY_LINES 8           /* 每段剧情最多 8 句 */
 #define MAX_TEAM_MEMBERS 12         /* 制作团队最多 12 人 */
 
-/* 强化卡的效果类型（UpgradeCardDef.effect 只填这 7 种：攻击力、攻速、生命上限、移速、暴击率、暴击伤害、每秒回复） */
+/* 商品的效果类型（UpgradeCardDef.effect 只填这 7 种：攻击力、攻速、生命上限、移速、暴击率、暴击伤害、每秒回复） */
 enum UpgradeEffect {
     UPGRADE_ATTACK = 0,        /* 攻击力加成（%） */
     UPGRADE_ATTACK_SPEED = 1,  /* 攻速加成（%） */
