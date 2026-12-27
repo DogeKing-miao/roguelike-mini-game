@@ -122,7 +122,7 @@ void flow_start_new_game(int characterId, int wantTutorial) {
    用到的宏/枚举：PHASE_TUTORIAL、PHASE_BATTLE、TUTORIAL_ENEMY_COUNT、TUTORIAL_STEP_MOVE / ATTACK / REWARD / CLEAR、STORY_ID_*
 */
 void flow_update(int dlt) {
-    /* TODO: 取 &runtimeData.game；finished 为真或 dlt<0 就直接返回；然后按 phase 分支：
+    /* TODO: 后续接入开场剧情和教程阶段
        - PHASE_STORY_OPENING：按 dlt 推进剧情打字机（累加时间，到点让 charIndex 加 1；整段播完由页面翻页）；
        - PHASE_TUTORIAL：和战斗关一样更新玩家、武器、敌人、子弹并累加 levelTimeMs；不扣倒计时；
          开局只刷一次 TUTORIAL_ENEMY_COUNT 只最简单的小怪；按 tutorial.step 推进提示：
@@ -131,11 +131,77 @@ void flow_update(int dlt) {
            REWARD：levelKillCount>=TUTORIAL_ENEMY_COUNT → 进入 CLEAR；
            CLEAR：tutorial.done=1、tutorialDone=1、wantTutorial=0，清掉子弹，
                   设 level=1、isTutorial=0、phase=PHASE_BATTLE；
-       - PHASE_BATTLE：更新玩家、武器、敌人、子弹并累加 levelTimeMs；普通关按 dlt 减少 levelRemainMs
-         （每关倒计时 30~60 秒）和刷怪计时；levelRemainMs 归零且玩家存活，或者场上敌人清空，就过关；
-         Boss 关没有时间限制（levelRemainMs 一直是 0），只有打死 Boss 才过关；玩家死了就失败；
-       - 其他阶段默认不推进。 */
-    (void)dlt;
+    */
+
+    struct GameState* state = &runtimeData.game;
+    if (state->finished || dlt < 0) {
+        return;
+    }
+    if (state->phase != PHASE_BATTLE) {
+        return; // 非战斗阶段不推进战斗
+    }
+
+    // 更新玩家、武器、敌人和子弹
+    player_update(state, dlt);
+    player_weapons_update(state, dlt);
+    enemy_update_all(state, dlt);
+    bullet_update_all(state, dlt);
+
+    // 累计本关和整局游戏的用时
+    state->levelTimeMs += dlt;
+    state->totalTimeMs += dlt;
+
+    // 普通关倒计时最低为 0，Boss 关的剩余时间始终为 0
+    if (state->levelRemainMs > 0) {
+        state->levelRemainMs -= dlt;
+        if (state->levelRemainMs <= 0) {
+            state->levelRemainMs = 0;
+        }
+    }
+
+    // 获取当前关卡配置
+    const struct LevelDef* levelDef = data_get_level(state->level);
+    if (!levelDef) {
+        return;
+    }
+
+    // 只有普通关尚未刷完所有波次时，才继续累计刷怪时间
+    if (!state->isBossLevel && state->wavesSpawned < levelDef->totalWaves) {
+        state->spawnTimerMs += dlt;
+        if (state->spawnTimerMs >= levelDef->spawnIntervalMs) {
+            // 扣除一次刷怪间隔，多出的时间留给下一波
+            state->spawnTimerMs -= levelDef->spawnIntervalMs;
+            enemy_spawn_batch(state);
+        }
+    }
+
+    // 先判断玩家是否死亡，避免同一帧又判定过关
+    if (state->player.hp <= 0) {
+        state->finished = 1;
+        state->phase = PHASE_DEFEAT;
+    } else if (rules_level_pass(state)) {
+        if (game_state_has_next_level(state)) {
+            // 还有下一关，先进入本关结算
+            state->phase = PHASE_LEVEL_RESULT;
+        } else {
+            // 通过最后一关，整局游戏胜利
+            state->finished = 1;
+            state->phase = PHASE_VICTORY;
+        }
+    }
+
+    // 只有整局游戏结束时，才统计最终成绩
+    if (state->finished) {
+        state->result.valid = 1;
+        state->result.victory = (state->phase == PHASE_VICTORY);
+        state->result.levelReached = state->level;
+        state->result.totalKills = state->killCount;
+        state->result.goldGot = state->totalGoldEarned;
+        state->result.elapsedMs = state->totalTimeMs;
+        state->result.damageDealt = state->damageDealt;
+        state->result.score = rules_score(state);
+        state->result.rating = rules_rating(state->totalTimeMs, state->player.hitCount);
+    }
 }
 
 /* 作用：按方向输入移动玩家 */
@@ -368,6 +434,7 @@ void flow_select_upgrade(int cardIndex) {
    要用的函数/取数接口：写 shop / phase
    用到的宏/枚举：PHASE_SHOP、PHASE_PAUSE
 */
+
 void flow_open_shop(void) {
     /* TODO: 记下 returnPhase 和 fromLevelEnd，设 categoryTab=0，把 phase 切到 PHASE_SHOP */
     struct GameState *state= &runtimeData.game;
