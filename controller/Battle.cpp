@@ -450,6 +450,13 @@ int bullet_spawn(struct GameState* state, int owner, float x, float y,
 */
 void bullet_update_all(struct GameState* state, int dlt) {
     float dt = (float)dlt / 1000.0f;
+    for (int i = 0;i < MAX_BULLETS;i++) {
+        struct Bullet* bullet = &state->bullets[i];
+        if (!bullet->alive) {
+            continue;
+        }
+        bullet->x += bullet->dirX * bullet->speed * dt;
+        bullet->y += bullet->dirY * bullet->speed * dt;
 
         /*越界或则删除并处理下一个*/
         if (bullet->x < FIELD_LEFT || bullet->x > FIELD_RIGHT ||
@@ -457,6 +464,7 @@ void bullet_update_all(struct GameState* state, int dlt) {
             bullet->alive = 0;
             continue;
         }
+        //玩家发射的子弹，检测是否打中敌人并进行伤害处理
         if (bullet->owner == 0) {
             for (int j = 0; j < MAX_ENEMIES; j++) {
                 struct Enemy* enemy = &state->enemies[j];
@@ -478,12 +486,14 @@ void bullet_update_all(struct GameState* state, int dlt) {
                 break;
             }
         }
+        //若是敌人发射的子弹，检测是否打中玩家并进行伤害处理
         else if (state->player.alive &&
             rules_circle_hit(bullet->x, bullet->y, (float)bullet->radius,
                 state->player.x, state->player.y, state->player.radius)) {
             player_take_damage(state, bullet->damage);
             bullet->alive = 0;
         }
+    }
     /* TODO: 遍历活子弹：移动 → 出界/超时回收 → 按 owner 和敌人/玩家做圆碰撞结算 */
     (void)state;
     (void)dlt;
