@@ -1,6 +1,6 @@
 /**
- * ÎÄ¼ş×÷ÓÃ£ºÓÎÏ·Á÷³ÌµÄ½Ó¿Ú¹Ç¼Ü£ºÖ»¶¨Òåº¯ÊıºÍ TODO£¬¾ßÌåÁ÷³ÌÂß¼­ÒÔºó°´×¢ÊÍ²¹¡£
- * ÕâÀïÖ»¸ºÔğ¹æ»®ÔõÃ´¸Ä runtimeData.game£¬²»»­Í¼Ò²²»ÇĞÒ³Ãæ£»Ò³Ãæ×Ô¼º¿´ phase È¥ÌøÒ³¡£
+ * æ–‡ä»¶ä½œç”¨ï¼šæ¸¸æˆæµç¨‹çš„æ¥å£éª¨æ¶ï¼šåªå®šä¹‰å‡½æ•°å’Œ TODOï¼Œå…·ä½“æµç¨‹é€»è¾‘ä»¥åæŒ‰æ³¨é‡Šè¡¥ã€‚
+ * è¿™é‡Œåªè´Ÿè´£è§„åˆ’æ€ä¹ˆæ”¹ runtimeData.gameï¼Œä¸ç”»å›¾ä¹Ÿä¸åˆ‡é¡µé¢ï¼›é¡µé¢è‡ªå·±çœ‹ phase å»è·³é¡µã€‚
  */
 
 #include <string.h>
@@ -11,51 +11,140 @@
 #include "../global/GameData.h"
 #include "../global/GameRunTimeData.h"
 
-/* ×÷ÓÃ£º¿ªÊ¼ĞÂÒ»¾Ö£ºÇå¿Õ¾ÉÊı¾İ£¬³õÊ¼»¯Íæ¼Ò£¬¼ÇÏÂĞÂÀÏÍæ¼ÒÑ¡Ôñ£¬½øÈë¿ª³¡¾çÇé */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı characterId¡¢wantTutorial£»Êı¾İ runtimeData.game
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºgame_state_init¡¢data_get_character(characterId)¡¢player_init
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºSTORY_ID_OPENING¡¢PHASE_STORY_OPENING¡¢STORY_ID_*¡¢MAX_CHARACTERS
+/**
+ * ä½œç”¨ï¼šåˆå§‹åŒ–æŒ‡å®šå…³å¡çš„æˆ˜æ–—çŠ¶æ€
+ * å‚æ•°ï¼šlevel å…³å¡ç¼–å·
+ */
+static void flow_begin_level(int level,int isneedSave) 
+{
+   //è·å–å½“å‰æ¸¸æˆçŠ¶æ€çš„åœ°å€
+   struct GameState* state = &runtimeData.game;
+
+   //æ ¹æ®å…³å¡ç¼–å·è·å–å…³å¡é…ç½®
+   const struct LevelDef* levelDef = data_get_level(level);
+   if(levelDef == NULL)
+   {
+       return; // å…³å¡é…ç½®ä¸ºç©ºï¼Œç›´æ¥è¿”å›
+   }
+   state->level = level;
+
+   //æ ¹æ®å…³å¡é…ç½®åˆå§‹åŒ–å…³å¡ç›¸å…³æ•°æ®
+   state->levelRemainMs = levelDef->durationMs;
+
+   //è®¾ç½®æ˜¯å¦ä¸ºbosså…³å¡
+   state->isBossLevel = levelDef->isBoss;
+
+   //æ¸…ç©ºåœºä¸Šçš„æ•Œäºº
+   enemy_clear_all(state);
+
+   //æ¸…ç©ºåœºä¸Šçš„å­å¼¹
+   bullet_clear_all(state);
+
+   //é‡ç½®å…³å¡ç›¸å…³è®¡æ—¶å™¨
+   state->spawnTimerMs = 0;
+   state->wavesSpawned = 0;
+   state->levelKillCount = 0;
+   state->levelExpGained = 0;
+   state->isTutorial = 0;
+   state->levelGoldGained = 0;
+   state->finished = 0;
+   state->levelTimeMs = 0;
+
+   //æ˜¯å¦éœ€è¦ä¿å­˜æœ¬å…³å¡è¿›åº¦
+   if(isneedSave == 1)
+   {
+      //ä»ç¬¬äºŒå…³å¼€å§‹è¿›å…¥æ–°å…³å¡å›è¡€ï¼Ÿ
+      if(level > 1)
+      {
+          //è®¡ç®—åº”è¯¥æ¢å¤çš„è¡€é‡
+          int healAmount = rules_heal_amount(state->player.maxHp, LEVEL_START_HEAL_PERCENT);
+
+          //ç»™ç©å®¶å›è¡€
+          player_heal(&state->player, healAmount);
+
+      }
+      //ä¿å­˜çŠ¶æ€
+      game_state_save_level_start(state);
+   }
+
+   //ç”Ÿæˆæœ¬å…³å¡ç¬¬ä¸€æ³¢æ•Œäºº
+   enemy_spawn_batch(state);
+
+   state->phase = PHASE_BATTLE;
+}
+/* ä½œç”¨ï¼šå¼€å§‹æ–°ä¸€å±€ï¼šæ¸…ç©ºæ—§æ•°æ®ï¼Œåˆå§‹åŒ–ç©å®¶ï¼Œè®°ä¸‹æ–°è€ç©å®¶é€‰æ‹©ï¼Œè¿›å…¥å¼€åœºå‰§æƒ… */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° characterIdã€wantTutorialï¼›æ•°æ® runtimeData.game
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šgame_state_initã€data_get_character(characterId)ã€player_init
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šSTORY_ID_OPENINGã€PHASE_STORY_OPENINGã€STORY_ID_*ã€MAX_CHARACTERS
 */
 void flow_start_new_game(int characterId, int wantTutorial) {
     /* TODO:
-       1. È¡ &runtimeData.game£¬µ÷ÓÃ game_state_init Çå¿ÕÕû¾ÖÊı¾İ£»
-       2. ¼ÇÏÂ characterId ºÍ wantTutorial£¨1 ĞÂÊÖ£º¾çÇéºó½ø½Ì³Ì¹Ø£»0 ÀÏÍæ¼Ò£ºÖ±½ÓµÚ 1 ¹Ø£©£»
-       3. °´½ÇÉ«±íÈ·¶¨³õÊ¼ÎäÆ÷ initWeaponId£¬µ÷ÓÃ player_init ³õÊ¼»¯Íæ¼Ò£»
-       4. ¾çÇé½ø¶ÈÖØÖÃµ½¿ª³¡£¨storyId=STORY_ID_OPENING£¬lineIndex/charIndex/charTimerMs/finished=0£¬introDone=0£©£»
-       5. °Ñ phase Éè³É PHASE_STORY_OPENING¡£ */
+       1. å– &runtimeData.gameï¼Œè°ƒç”¨ game_state_init æ¸…ç©ºæ•´å±€æ•°æ®ï¼›
+       2. è®°ä¸‹ characterId å’Œ wantTutorialï¼ˆ1 æ–°æ‰‹ï¼šå‰§æƒ…åè¿›æ•™ç¨‹å…³ï¼›0 è€ç©å®¶ï¼šç›´æ¥ç¬¬ 1 å…³ï¼‰ï¼›
+       3. æŒ‰è§’è‰²è¡¨ç¡®å®šåˆå§‹æ­¦å™¨ initWeaponIdï¼Œè°ƒç”¨ player_init åˆå§‹åŒ–ç©å®¶ï¼›
+       4. å‰§æƒ…è¿›åº¦é‡ç½®åˆ°å¼€åœºï¼ˆstoryId=STORY_ID_OPENINGï¼ŒlineIndex/charIndex/charTimerMs/finished=0ï¼ŒintroDone=0ï¼‰ï¼›
+       5. æŠŠ phase è®¾æˆ PHASE_STORY_OPENINGã€‚ */
+    struct GameState* state = &runtimeData.game;
+
+    //è·å–è§’è‰²é…ç½®
+    const struct CharacterDef* character = data_get_character(characterId);
+
+    //åˆ¤æ–­æ˜¯å¦ä¸ºç©ºæŒ‡é’ˆ
+    if(character == NULL)
+    {
+      return; // è§’è‰²é…ç½®ä¸ºç©ºï¼Œç›´æ¥è¿”å›
+    }
+
+    //åˆå§‹åŒ–æœ¬å±€æ¸¸æˆæ•°æ®
+    game_state_init(state);
+
+
+    state->characterId = characterId;
+    state->wantTutorial = wantTutorial;
+    state->initWeaponId = character->initWeaponId;
+
+    //åˆå§‹åŒ–ç©å®¶
+    player_init(&state->player, characterId, state->initWeaponId);
+
+    //ï¼ï¼ï¼æœ¬è½®ä¸èµ°å‰§æƒ…å’Œæ•™ç¨‹ç›´æ¥è¿›å…¥ç¬¬ä¸€å…³ï¼Œåç»­å†è€ƒè™‘ç›¸å…³å†…å®¹ï¼ï¼ï¼
+
+   //åˆå§‹åŒ–ç¬¬ä¸€å…³
+   flow_begin_level(1, 1);
+
+    //å ä½ ä¸æƒ³åˆ 
     (void)characterId;
     (void)wantTutorial;
 }
 
-/* ×÷ÓÃ£ºÃ¿Ö¡ÍÆ½øÁ÷³Ì£º°´µ±Ç°½×¶ÎÅÜ¸ÃÅÜµÄÂß¼­ */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı dlt£»Êı¾İ runtimeData.game µÄ phase / finished / level / levelRemainMs / spawnTimerMs / wavesSpawned / tutorial / player / enemies / bullets
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºplayer_update¡¢player_weapons_update¡¢enemy_update_all¡¢bullet_update_all¡¢enemy_spawn_batch¡¢enemy_count_alive¡¢enemy_has_alive_boss¡¢rules_level_pass¡¢rules_score¡¢rules_rating¡¢data_get_level
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_TUTORIAL¡¢PHASE_BATTLE¡¢TUTORIAL_ENEMY_COUNT¡¢TUTORIAL_STEP_MOVE / ATTACK / REWARD / CLEAR¡¢STORY_ID_*
+/* ä½œç”¨ï¼šæ¯å¸§æ¨è¿›æµç¨‹ï¼šæŒ‰å½“å‰é˜¶æ®µè·‘è¯¥è·‘çš„é€»è¾‘ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° dltï¼›æ•°æ® runtimeData.game çš„ phase / finished / level / levelRemainMs / spawnTimerMs / wavesSpawned / tutorial / player / enemies / bullets
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šplayer_updateã€player_weapons_updateã€enemy_update_allã€bullet_update_allã€enemy_spawn_batchã€enemy_count_aliveã€enemy_has_alive_bossã€rules_level_passã€rules_scoreã€rules_ratingã€data_get_level
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_TUTORIALã€PHASE_BATTLEã€TUTORIAL_ENEMY_COUNTã€TUTORIAL_STEP_MOVE / ATTACK / REWARD / CLEARã€STORY_ID_*
 */
 void flow_update(int dlt) {
-    /* TODO: È¡ &runtimeData.game£»finished ÎªÕæ»ò dlt<0 ¾ÍÖ±½Ó·µ»Ø£»È»ºó°´ phase ·ÖÖ§£º
-       - PHASE_STORY_OPENING£º°´ dlt ÍÆ½ø¾çÇé´ò×Ö»ú£¨ÀÛ¼ÓÊ±¼ä£¬µ½µãÈÃ charIndex ¼Ó 1£»Õû¶Î²¥ÍêÓÉÒ³Ãæ·­Ò³£©£»
-       - PHASE_TUTORIAL£ººÍÕ½¶·¹ØÒ»Ñù¸üĞÂÍæ¼Ò¡¢ÎäÆ÷¡¢µĞÈË¡¢×Óµ¯²¢ÀÛ¼Ó levelTimeMs£»²»¿Ûµ¹¼ÆÊ±£»
-         ¿ª¾ÖÖ»Ë¢Ò»´Î TUTORIAL_ENEMY_COUNT Ö»×î¼òµ¥µÄĞ¡¹Ö£»°´ tutorial.step ÍÆ½øÌáÊ¾£º
-           MOVE£ºÍæ¼Ò°´·½Ïò¼ü×ß¹ıÒ»´Î£¨tutorial.moveDone==1£©¡ú ½øÈë ATTACK£»
-           ATTACK£ºµÚÒ»Ö»Ğ¡¹Ö±»´òËÀ£¨levelKillCount>=1£©¡ú ½øÈë REWARD£»
-           REWARD£ºlevelKillCount>=TUTORIAL_ENEMY_COUNT ¡ú ½øÈë CLEAR£»
-           CLEAR£ºtutorial.done=1¡¢tutorialDone=1¡¢wantTutorial=0£¬Çåµô×Óµ¯£¬
-                  Éè level=1¡¢isTutorial=0¡¢phase=PHASE_BATTLE£»
-       - PHASE_BATTLE£º¸üĞÂÍæ¼Ò¡¢ÎäÆ÷¡¢µĞÈË¡¢×Óµ¯²¢ÀÛ¼Ó levelTimeMs£»ÆÕÍ¨¹Ø°´ dlt ¼õÉÙ levelRemainMs
-         £¨Ã¿¹Øµ¹¼ÆÊ± 30~60 Ãë£©ºÍË¢¹Ö¼ÆÊ±£»levelRemainMs ¹éÁãÇÒÍæ¼Ò´æ»î£¬»òÕß³¡ÉÏµĞÈËÇå¿Õ£¬¾Í¹ı¹Ø£»
-         Boss ¹ØÃ»ÓĞÊ±¼äÏŞÖÆ£¨levelRemainMs Ò»Ö±ÊÇ 0£©£¬Ö»ÓĞ´òËÀ Boss ²Å¹ı¹Ø£»Íæ¼ÒËÀÁË¾ÍÊ§°Ü£»
-       - ÆäËû½×¶ÎÄ¬ÈÏ²»ÍÆ½ø¡£ */
+    /* TODO: å– &runtimeData.gameï¼›finished ä¸ºçœŸæˆ– dlt<0 å°±ç›´æ¥è¿”å›ï¼›ç„¶åæŒ‰ phase åˆ†æ”¯ï¼š
+       - PHASE_STORY_OPENINGï¼šæŒ‰ dlt æ¨è¿›å‰§æƒ…æ‰“å­—æœºï¼ˆç´¯åŠ æ—¶é—´ï¼Œåˆ°ç‚¹è®© charIndex åŠ  1ï¼›æ•´æ®µæ’­å®Œç”±é¡µé¢ç¿»é¡µï¼‰ï¼›
+       - PHASE_TUTORIALï¼šå’Œæˆ˜æ–—å…³ä¸€æ ·æ›´æ–°ç©å®¶ã€æ­¦å™¨ã€æ•Œäººã€å­å¼¹å¹¶ç´¯åŠ  levelTimeMsï¼›ä¸æ‰£å€’è®¡æ—¶ï¼›
+         å¼€å±€åªåˆ·ä¸€æ¬¡ TUTORIAL_ENEMY_COUNT åªæœ€ç®€å•çš„å°æ€ªï¼›æŒ‰ tutorial.step æ¨è¿›æç¤ºï¼š
+           MOVEï¼šç©å®¶æŒ‰æ–¹å‘é”®èµ°è¿‡ä¸€æ¬¡ï¼ˆtutorial.moveDone==1ï¼‰â†’ è¿›å…¥ ATTACKï¼›
+           ATTACKï¼šç¬¬ä¸€åªå°æ€ªè¢«æ‰“æ­»ï¼ˆlevelKillCount>=1ï¼‰â†’ è¿›å…¥ REWARDï¼›
+           REWARDï¼šlevelKillCount>=TUTORIAL_ENEMY_COUNT â†’ è¿›å…¥ CLEARï¼›
+           CLEARï¼štutorial.done=1ã€tutorialDone=1ã€wantTutorial=0ï¼Œæ¸…æ‰å­å¼¹ï¼Œ
+                  è®¾ level=1ã€isTutorial=0ã€phase=PHASE_BATTLEï¼›
+       - PHASE_BATTLEï¼šæ›´æ–°ç©å®¶ã€æ­¦å™¨ã€æ•Œäººã€å­å¼¹å¹¶ç´¯åŠ  levelTimeMsï¼›æ™®é€šå…³æŒ‰ dlt å‡å°‘ levelRemainMs
+         ï¼ˆæ¯å…³å€’è®¡æ—¶ 30~60 ç§’ï¼‰å’Œåˆ·æ€ªè®¡æ—¶ï¼›levelRemainMs å½’é›¶ä¸”ç©å®¶å­˜æ´»ï¼Œæˆ–è€…åœºä¸Šæ•Œäººæ¸…ç©ºï¼Œå°±è¿‡å…³ï¼›
+         Boss å…³æ²¡æœ‰æ—¶é—´é™åˆ¶ï¼ˆlevelRemainMs ä¸€ç›´æ˜¯ 0ï¼‰ï¼Œåªæœ‰æ‰“æ­» Boss æ‰è¿‡å…³ï¼›ç©å®¶æ­»äº†å°±å¤±è´¥ï¼›
+       - å…¶ä»–é˜¶æ®µé»˜è®¤ä¸æ¨è¿›ã€‚ */
     (void)dlt;
 }
 
-/* ×÷ÓÃ£º°´·½ÏòÊäÈëÒÆ¶¯Íæ¼Ò */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı dirX¡¢dirY¡¢dlt£»¶Á runtimeData.game.phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºplayer_move(&runtimeData.game, dirX, dirY, dlt)
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_BATTLE¡¢PHASE_TUTORIAL
+/* ä½œç”¨ï¼šæŒ‰æ–¹å‘è¾“å…¥ç§»åŠ¨ç©å®¶ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° dirXã€dirYã€dltï¼›è¯» runtimeData.game.phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šplayer_move(&runtimeData.game, dirX, dirY, dlt)
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_BATTLEã€PHASE_TUTORIAL
 */
 void flow_move_player(int dirX, int dirY, int dlt) {
-    /* TODO: Ö»ÔÚ PHASE_BATTLE »ò PHASE_TUTORIAL ½×¶Îµ÷ÓÃ player_move(state, dirX, dirY, dlt) */
+    /* TODO: åªåœ¨ PHASE_BATTLE æˆ– PHASE_TUTORIAL é˜¶æ®µè°ƒç”¨ player_move(state, dirX, dirY, dlt) */
     if (runtimeData.game.phase == PHASE_BATTLE || runtimeData.game.phase == PHASE_TUTORIAL) {
         player_move(&runtimeData.game, dirX, dirY, dlt);
     }
@@ -64,97 +153,129 @@ void flow_move_player(int dirX, int dirY, int dlt) {
     (void)dlt;
 }
 
-/* ×÷ÓÃ£º¾çÇé·­Ò³£ºÃ»ÏÔÊ¾ÍêÏÈ²¹È«£¬ÏÔÊ¾ÍêÁËÏÂÒ»¾ä£¬×îºóÒ»¾ä½áÊøºóÇĞ½×¶Î */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.story£¨storyId¡¢lineIndex¡¢charIndex¡¢finished£©¡¢phase¡¢level¡¢wantTutorial
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºdata_story_count¡¢data_get_story_line¡¢enemy_spawn_batch¡¢enemy_clear_all¡¢bullet_clear_all
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºSTORY_ID_OPENING / VICTORY / DEFEAT¡¢PHASE_TUTORIAL / BATTLE / VICTORY¡¢TUTORIAL_ENEMY_COUNT
+/* ä½œç”¨ï¼šå‰§æƒ…ç¿»é¡µï¼šæ²¡æ˜¾ç¤ºå®Œå…ˆè¡¥å…¨ï¼Œæ˜¾ç¤ºå®Œäº†ä¸‹ä¸€å¥ï¼Œæœ€åä¸€å¥ç»“æŸååˆ‡é˜¶æ®µ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.storyï¼ˆstoryIdã€lineIndexã€charIndexã€finishedï¼‰ã€phaseã€levelã€wantTutorial
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šdata_story_countã€data_get_story_lineã€enemy_spawn_batchã€enemy_clear_allã€bullet_clear_all
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šSTORY_ID_OPENING / VICTORY / DEFEATã€PHASE_TUTORIAL / BATTLE / VICTORYã€TUTORIAL_ENEMY_COUNT
 */
 void flow_story_next(void) {
-    /* TODO: story.finished ÎªÕæ¾ÍÖ±½Ó·µ»Ø£»µ±Ç°¾äÃ»ÏÔÊ¾Íê¾ÍÏÈ²¹È«Õû¾ä£»ÏÔÊ¾ÍêÁË¾Í lineIndex+1£»
-       ×îºóÒ»¾ä½áÊøºóÉè finished=1£¬²¢°´¿ª³¡/½á¾Ö°Ñ phase ÇĞµ½½Ì³Ì¹Ø¡¢µÚ 1 ¹ØÕ½¶·»ò¶ÔÓ¦½áËãÒ³£»
-       ½ø½Ì³Ì¹ØÊ±ÉèºÃ level=0¡¢isTutorial=1¡¢²»ÏŞÊ±²¢Ë¢ TUTORIAL_ENEMY_COUNT Ö»Ğ¡¹Ö */
+    /* TODO: story.finished ä¸ºçœŸå°±ç›´æ¥è¿”å›ï¼›å½“å‰å¥æ²¡æ˜¾ç¤ºå®Œå°±å…ˆè¡¥å…¨æ•´å¥ï¼›æ˜¾ç¤ºå®Œäº†å°± lineIndex+1ï¼›
+       æœ€åä¸€å¥ç»“æŸåè®¾ finished=1ï¼Œå¹¶æŒ‰å¼€åœº/ç»“å±€æŠŠ phase åˆ‡åˆ°æ•™ç¨‹å…³ã€ç¬¬ 1 å…³æˆ˜æ–—æˆ–å¯¹åº”ç»“ç®—é¡µï¼›
+       è¿›æ•™ç¨‹å…³æ—¶è®¾å¥½ level=0ã€isTutorial=1ã€ä¸é™æ—¶å¹¶åˆ· TUTORIAL_ENEMY_COUNT åªå°æ€ª */
 }
 
-/* ×÷ÓÃ£ºÌø¹ıÕû¶Î¾çÇé£º±ê¼Ç½áÊø£¬²¢°Ñ½×¶ÎÇĞµ½½Ì³Ì¹Ø»òµÚ 1 ¹ØÕ½¶· */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.story¡¢introDone¡¢wantTutorial¡¢level¡¢isTutorial¡¢phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºenemy_clear_all¡¢bullet_clear_all¡¢enemy_spawn_batch
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_TUTORIAL¡¢PHASE_BATTLE¡¢TUTORIAL_STEP_MOVE¡¢TUTORIAL_ENEMY_COUNT
+/* ä½œç”¨ï¼šè·³è¿‡æ•´æ®µå‰§æƒ…ï¼šæ ‡è®°ç»“æŸï¼Œå¹¶æŠŠé˜¶æ®µåˆ‡åˆ°æ•™ç¨‹å…³æˆ–ç¬¬ 1 å…³æˆ˜æ–— */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.storyã€introDoneã€wantTutorialã€levelã€isTutorialã€phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šenemy_clear_allã€bullet_clear_allã€enemy_spawn_batch
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_TUTORIALã€PHASE_BATTLEã€TUTORIAL_STEP_MOVEã€TUTORIAL_ENEMY_COUNT
 */
 void flow_story_skip(void) {
-    /* TODO: Éè story.finished=1¡¢introDone=1£»°´ wantTutorial ÅĞ¶Ï£º
-       Îª 1£¨ĞÂÊÖ£©¾ÍÉè phase=PHASE_TUTORIAL¡¢level=0¡¢isTutorial=1¡¢levelRemainMs=0¡¢
-       tutorial.step=TUTORIAL_STEP_MOVE£¬²¢Ë¢Ò»´Î TUTORIAL_ENEMY_COUNT Ö»¼òµ¥Ğ¡¹Ö£»
-       Îª 0£¨ÀÏÍæ¼Ò£©¾ÍÉè phase=PHASE_BATTLE¡¢level=1¡¢isTutorial=0£¬²¢Ë¢µÚ 1 ¹ØµĞÈË */
+    /* TODO: è®¾ story.finished=1ã€introDone=1ï¼›æŒ‰ wantTutorial åˆ¤æ–­ï¼š
+       ä¸º 1ï¼ˆæ–°æ‰‹ï¼‰å°±è®¾ phase=PHASE_TUTORIALã€level=0ã€isTutorial=1ã€levelRemainMs=0ã€
+       tutorial.step=TUTORIAL_STEP_MOVEï¼Œå¹¶åˆ·ä¸€æ¬¡ TUTORIAL_ENEMY_COUNT åªç®€å•å°æ€ªï¼›
+       ä¸º 0ï¼ˆè€ç©å®¶ï¼‰å°±è®¾ phase=PHASE_BATTLEã€level=1ã€isTutorial=0ï¼Œå¹¶åˆ·ç¬¬ 1 å…³æ•Œäºº */
 }
 
-/* ×÷ÓÃ£ºÌø¹ı½Ì³Ì¹Ø£º±ê¼ÇÍê³É²¢ÇĞµ½µÚ 1 ¹ØÕ½¶· */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.tutorial¡¢tutorialDone¡¢wantTutorial¡¢level¡¢isTutorial¡¢phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºenemy_clear_all¡¢bullet_clear_all¡¢enemy_spawn_batch
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_BATTLE
+/* ä½œç”¨ï¼šè·³è¿‡æ•™ç¨‹å…³ï¼šæ ‡è®°å®Œæˆå¹¶åˆ‡åˆ°ç¬¬ 1 å…³æˆ˜æ–— */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.tutorialã€tutorialDoneã€wantTutorialã€levelã€isTutorialã€phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šenemy_clear_allã€bullet_clear_allã€enemy_spawn_batch
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_BATTLE
 */
 void flow_tutorial_skip(void) {
-    /* TODO: Éè tutorial.done=1¡¢tutorialDone=1¡¢wantTutorial=0£¬Çåµô×Óµ¯£»
-       Éè level=1¡¢isTutorial=0¡¢phase=PHASE_BATTLE£¬²¢Ë¢µÚ 1 ¹ØµĞÈË */
+    /* TODO: è®¾ tutorial.done=1ã€tutorialDone=1ã€wantTutorial=0ï¼Œæ¸…æ‰å­å¼¹ï¼›
+       è®¾ level=1ã€isTutorial=0ã€phase=PHASE_BATTLEï¼Œå¹¶åˆ·ç¬¬ 1 å…³æ•Œäºº */
 }
 
-/* ×÷ÓÃ£ºÔİÍ£ÓÎÏ·£º¼ÇÏÂÔİÍ£Ç°½×¶Î£¬°Ñ phase ÇĞµ½ PHASE_PAUSE */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.phase¡¢pausedFromPhase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºĞ´ state->pausedFromPhase / phase
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_BATTLE¡¢PHASE_TUTORIAL¡¢PHASE_PAUSE
+/* ä½œç”¨ï¼šæš‚åœæ¸¸æˆï¼šè®°ä¸‹æš‚åœå‰é˜¶æ®µï¼ŒæŠŠ phase åˆ‡åˆ° PHASE_PAUSE */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.phaseã€pausedFromPhase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šå†™ state->pausedFromPhase / phase
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_BATTLEã€PHASE_TUTORIALã€PHASE_PAUSE
 */
 void flow_pause(void) {
-    /* TODO: Ö»ÓĞ PHASE_BATTLE / PHASE_TUTORIAL ÄÜÔİÍ££»ÏÈ°Ñµ±Ç° phase ¼Çµ½ pausedFromPhase£¬
-       ÔÙ°Ñ phase Éè³É PHASE_PAUSE£¨ÔİÍ£ÆÚ¼ä²»¼ÆÊ±£© */
+    /* TODO: åªæœ‰ PHASE_BATTLE / PHASE_TUTORIAL èƒ½æš‚åœï¼›å…ˆæŠŠå½“å‰ phase è®°åˆ° pausedFromPhaseï¼Œ
+       å†æŠŠ phase è®¾æˆ PHASE_PAUSEï¼ˆæš‚åœæœŸé—´ä¸è®¡æ—¶ï¼‰ */
     if (runtimeData.game.phase == PHASE_BATTLE || runtimeData.game.phase == PHASE_TUTORIAL) {
         runtimeData.game.pausedFromPhase = runtimeData.game.phase;
         runtimeData.game.phase = PHASE_PAUSE;
     }
 }
 
-/* ×÷ÓÃ£º´ÓÔİÍ£»Ö¸´£º°Ñ phase ÇĞ»ØÔİÍ£Ç°µÄ½×¶Î */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.phase¡¢pausedFromPhase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£º¶Á/Ğ´ state->phase
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_PAUSE
+/* ä½œç”¨ï¼šä»æš‚åœæ¢å¤ï¼šæŠŠ phase åˆ‡å›æš‚åœå‰çš„é˜¶æ®µ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.phaseã€pausedFromPhase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šè¯»/å†™ state->phase
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_PAUSE
 */
 void flow_resume(void) {
-    /* TODO: µ±Ç°ÊÇ PHASE_PAUSE Ê±£¬°Ñ phase »Ö¸´³É pausedFromPhase */
+    /* TODO: å½“å‰æ˜¯ PHASE_PAUSE æ—¶ï¼ŒæŠŠ phase æ¢å¤æˆ pausedFromPhase */
     if (runtimeData.game.phase == PHASE_PAUSE){
        runtimeData.game.phase = runtimeData.game.pausedFromPhase;
     }
 }
 
-/* ×÷ÓÃ£ºÖØĞÂ¿ªÊ¼±¾¹Ø£ºÓÃ±¾¹Ø¿ªÊ¼Ê±µÄ´æµµ»Ö¸´£¬Çå¿ÕµĞÈËºÍ×Óµ¯£¬»Øµ½ÔİÍ£Ç°½×¶Î */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.pausedFromPhase¡¢phase¡¢tutorial¡¢level¡¢isTutorial¡¢levelTimeMs¡¢levelRemainMs¡¢spawnTimerMs¡¢wavesSpawned¡¢levelKillCount¡¢levelExpGained¡¢levelGoldGained
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºgame_state_restore_level_start¡¢enemy_clear_all¡¢bullet_clear_all¡¢enemy_spawn_batch
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_TUTORIAL¡¢PHASE_BATTLE¡¢TUTORIAL_ENEMY_COUNT¡¢TUTORIAL_STEP_MOVE
+/* ä½œç”¨ï¼šé‡æ–°å¼€å§‹æœ¬å…³ï¼šç”¨æœ¬å…³å¼€å§‹æ—¶çš„å­˜æ¡£æ¢å¤ï¼Œæ¸…ç©ºæ•Œäººå’Œå­å¼¹ï¼Œå›åˆ°æš‚åœå‰é˜¶æ®µ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.pausedFromPhaseã€phaseã€tutorialã€levelã€isTutorialã€levelTimeMsã€levelRemainMsã€spawnTimerMsã€wavesSpawnedã€levelKillCountã€levelExpGainedã€levelGoldGained
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šgame_state_restore_level_startã€enemy_clear_allã€bullet_clear_allã€enemy_spawn_batch
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_TUTORIALã€PHASE_BATTLEã€TUTORIAL_ENEMY_COUNTã€TUTORIAL_STEP_MOVE
 */
 void flow_restart_level(void) {
-    /* TODO: µ÷ÓÃ game_state_restore_level_start¡¢enemy_clear_all¡¢bullet_clear_all£¬
-       °Ñ phase »Ö¸´µ½ pausedFromPhase£¬²¢ÖØÖÃ±¾¹Ø¼ÆÊ±/Ë¢¹Ö×´Ì¬ */
+    /* TODO: è°ƒç”¨ game_state_restore_level_startã€enemy_clear_allã€bullet_clear_allï¼Œ
+       æŠŠ phase æ¢å¤åˆ° pausedFromPhaseï¼Œå¹¶é‡ç½®æœ¬å…³è®¡æ—¶/åˆ·æ€ªçŠ¶æ€ */
+   
+   //è·å–å½“å‰æ¸¸æˆçŠ¶æ€çš„åœ°å€
+   struct GameState* state = &runtimeData.game;
+
+   //æ ¹æ®å½“å‰å…³å¡ç¼–å·è·å–å…³å¡é…ç½®
+   const struct LevelDef* levelDef = data_get_level(state->level);
+
+   //å¾ˆæ²¡å¿…è¦çš„ç©ºæŒ‡é’ˆçš„å¤„ç†ï¼Œå› ä¸ºæ¥å£å…è®¸è¿”å›ç©ºæŒ‡é’ˆ
+   if(levelDef == NULL)return;
+   
+   //æ¢å¤æœ¬å…³å¼€å§‹æ—¶çš„å­˜æ¡£
+   game_state_restore_level_start(state);
+   
+   //é‡æ–°åˆå§‹åŒ–å½“å‰å…³å¡
+   flow_begin_level(state->level, 0);
+   //TODO: é‡æ–°ç”Ÿæˆç¬¬ä¸€æ³¢æ•Œäººï¼Œå¾…ç¡®è®¤æ³¢æ¬¡è®¡æ•°çš„è´Ÿè´£æ–¹
+   //TODO: å¾…ç¡®è®¤é‡å¼€æœ¬å…³æ—¶å•†åº—è´­ä¹°çŠ¶æ€æ˜¯å¦éœ€è¦å›æ»š
 }
 
-/* ×÷ÓÃ£º·ÅÆú±¾¾Ö£º±ê¼Ç±¾¾Ö½áÊø²¢»Øµ½¿ÕÏĞ½×¶Î */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.finished¡¢phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºĞ´ state->finished / phase
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_IDLE
+/* ä½œç”¨ï¼šæ”¾å¼ƒæœ¬å±€ï¼šæ ‡è®°æœ¬å±€ç»“æŸå¹¶å›åˆ°ç©ºé—²é˜¶æ®µ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.finishedã€phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šå†™ state->finished / phase
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_IDLE
 */
 void flow_abandon_game(void) {
-    /* TODO: Éè finished=1¡¢phase=PHASE_IDLE£¨¾ßÌåÌøÄÄ¸öÒ³ÃæÓÉÒ³Ãæ¸ºÔğ£© */
+    /* TODO: è®¾ finished=1ã€phase=PHASE_IDLEï¼ˆå…·ä½“è·³å“ªä¸ªé¡µé¢ç”±é¡µé¢è´Ÿè´£ï¼‰ */
+    runtimeData.game.finished = 1;
+    runtimeData.game.phase = PHASE_IDLE;
 }
 
-/* ×÷ÓÃ£ºÈ·ÈÏ¹Ø¿¨½áËã£¬×¼±¸½øÈëÏÂÒ»¹Ø»ò½áËã */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.level¡¢pendingUpgrades¡¢shop¡¢phase¡¢result
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºgame_state_has_next_level¡¢data_get_level¡¢enemy_clear_all¡¢bullet_clear_all¡¢enemy_spawn_batch
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_UPGRADE¡¢PHASE_SHOP¡¢PHASE_BATTLE¡¢PHASE_VICTORY¡¢TOTAL_LEVELS
+/* ä½œç”¨ï¼šç¡®è®¤å…³å¡ç»“ç®—ï¼Œå‡†å¤‡è¿›å…¥ä¸‹ä¸€å…³æˆ–ç»“ç®— */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.levelã€pendingUpgradesã€shopã€phaseã€result
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šgame_state_has_next_levelã€data_get_levelã€enemy_clear_allã€bullet_clear_allã€enemy_spawn_batch
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_UPGRADEã€PHASE_SHOPã€PHASE_BATTLEã€PHASE_VICTORYã€TOTAL_LEVELS
 */
 void flow_confirm_level_result(void) {
-    /* TODO: ¸ù¾İÊÇ·ñ»¹ÓĞÏÂÒ»¹Ø¾ö¶¨ºóĞø phase/Ò³Ãæ£¬²¢ÖØÖÃ±¾¹ØÁÙÊ±Í³¼Æ */
+    /* TODO: æ ¹æ®æ˜¯å¦è¿˜æœ‰ä¸‹ä¸€å…³å†³å®šåç»­ phase/é¡µé¢ï¼Œå¹¶é‡ç½®æœ¬å…³ä¸´æ—¶ç»Ÿè®¡ */
+    struct GameState* state = &runtimeData.game;
+    if(state->pendingUpgrades > 0) 
+    {
+        //æ ‡è®°æœ¬æ¬¡å¼ºåŒ–æ¥è‡ªå…³å¡ç»“ç®—
+        state->upgrade.fromLevelEnd = 1;
+        //æ¸¸æˆé˜¶æ®µåˆ‡æ¢åˆ°å¼ºåŒ–é˜¶æ®µ
+        state->phase = PHASE_UPGRADE;
+    } else {
+        //æ ‡è®°æœ¬æ¬¡è¿›å…¥å•†åº—æ¥è‡ªå…³å¡ç»“ç®—
+        state->shop.fromLevelEnd = 1;
+        //æ¸¸æˆé˜¶æ®µåˆ‡æ¢åˆ°å•†åº—é˜¶æ®µ
+        state->phase = PHASE_SHOP;
+    }
 }
 
-/* ×÷ÓÃ£ºÉı¼¶ÈıÑ¡Ò»£º¼ì²éÏÂ±ê²¢Ó¦ÓÃÑ¡ÖĞµÄÇ¿»¯¿¨ */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı cardIndex£»Êı¾İ runtimeData.game.upgrade.cardIds / selectedIndex / fromLevelEnd¡¢pendingUpgrades¡¢phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºdata_upgrade_count¡¢data_get_upgrade(cardId)¡¢player_apply_upgrade
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºUPGRADE_CARD_COUNT¡¢PHASE_UPGRADE¡¢PHASE_BATTLE¡¢PHASE_SHOP¡¢PHASE_VICTORY
+/* ä½œç”¨ï¼šå‡çº§ä¸‰é€‰ä¸€ï¼šæ£€æŸ¥ä¸‹æ ‡å¹¶åº”ç”¨é€‰ä¸­çš„å¼ºåŒ–å¡ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° cardIndexï¼›æ•°æ® runtimeData.game.upgrade.cardIds / selectedIndex / fromLevelEndã€pendingUpgradesã€phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šdata_upgrade_countã€data_get_upgrade(cardId)ã€player_apply_upgrade
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šUPGRADE_CARD_COUNTã€PHASE_UPGRADEã€PHASE_BATTLEã€PHASE_SHOPã€PHASE_VICTORY
 */
 void flow_select_upgrade(int cardIndex) {
     struct GameState* state = &runtimeData.game;
@@ -242,50 +363,140 @@ void flow_select_upgrade(int cardIndex) {
     }
 }
 
-/* ×÷ÓÃ£º´ò¿ªÉÌµê£º¼ÇÏÂ´ò¿ªÇ°½×¶Î£¬°Ñ phase ÇĞµ½ PHASE_SHOP */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.shop.returnPhase / fromLevelEnd / categoryTab¡¢phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºĞ´ shop / phase
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_SHOP¡¢PHASE_PAUSE
+/*-> ä½œç”¨ï¼šæ‰“å¼€å•†åº—ï¼šè®°ä¸‹æ‰“å¼€å‰é˜¶æ®µï¼ŒæŠŠ phase åˆ‡åˆ° PHASE_SHOP */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.shop.returnPhase / fromLevelEnd / categoryTabã€phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šå†™ shop / phase
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_SHOPã€PHASE_PAUSE
 */
 void flow_open_shop(void) {
-    /* TODO: ¼ÇÏÂ returnPhase ºÍ fromLevelEnd£¬Éè categoryTab=0£¬°Ñ phase ÇĞµ½ PHASE_SHOP */
+    /* TODO: è®°ä¸‹ returnPhase å’Œ fromLevelEndï¼Œè®¾ categoryTab=0ï¼ŒæŠŠ phase åˆ‡åˆ° PHASE_SHOP */
+    struct GameState *state= &runtimeData.game;
+    state->shop.returnPhase = state->phase;
+    state->shop.fromLevelEnd = (state->phase == PHASE_LEVEL_RESULT);
+    state->shop.categoryTab = 0;
+    state->phase = PHASE_SHOP;
 }
 
-/* ×÷ÓÃ£º¹Ø±ÕÉÌµê£º»Øµ½´ò¿ªÇ°½×¶Î */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.shop.returnPhase / fromLevelEnd¡¢phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºĞ´ phase
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºPHASE_PAUSE¡¢PHASE_BATTLE¡¢PHASE_LEVEL_RESULT
+/* ->ä½œç”¨ï¼šå…³é—­å•†åº—ï¼šå›åˆ°æ‰“å¼€å‰é˜¶æ®µ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.shop.returnPhase / fromLevelEndã€phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šå†™ phase
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šPHASE_PAUSEã€PHASE_BATTLEã€PHASE_LEVEL_RESULT
 */
 void flow_close_shop(void) {
-    /* TODO: °Ñ phase »Ö¸´µ½ returnPhase£»Èç¹ûÊÇ¹Ø¿¨½áËãºó½øÀ´µÄ£¬°´¹Ø¿¨½áÊøÁ÷³Ì×ß */
+    /* TODO: æŠŠ phase æ¢å¤åˆ° returnPhaseï¼›å¦‚æœæ˜¯å…³å¡ç»“ç®—åè¿›æ¥çš„ï¼ŒæŒ‰å…³å¡ç»“æŸæµç¨‹èµ° */
+    struct GameState* state = &runtimeData.game;
+    if (state->shop.fromLevelEnd) {
+        return;
+    }
+    state->phase = state->shop.returnPhase;
 }
 
-/* ×÷ÓÃ£ºÉÌµêÂò¶«Î÷£º¿Û½ğ±Ò¡¢·¢»õ¡¢±ê¼ÇÒÑÊÛ¿Õ */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı itemId£»Êı¾İ runtimeData.game.player.gold / hp / maxHp / weapons¡¢shop.sold[itemId] / categoryTab¡¢phase
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºdata_shop_count¡¢data_get_shop_item(itemId)¡¢rules_heal_amount¡¢player_heal¡¢player_apply_upgrade¡¢player_add_weapon
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºSHOP_ITEM_COUNT¡¢SHOP_CAT_WEAPON / POTION / BOOST¡¢MAX_WEAPON_SLOTS
+/* ->ä½œç”¨ï¼šå•†åº—ä¹°ä¸œè¥¿ï¼šæ‰£é‡‘å¸ã€å‘è´§ã€æ ‡è®°å·²å”®ç©º */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° itemIdï¼›æ•°æ® runtimeData.game.player.gold / hp / maxHp / weaponsã€shop.sold[itemId] / categoryTabã€phase
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šdata_shop_countã€data_get_shop_item(itemId)ã€rules_heal_amountã€player_healã€player_apply_upgradeã€player_add_weapon
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šSHOP_ITEM_COUNTã€SHOP_CAT_WEAPON / POTION / BOOSTã€MAX_WEAPON_SLOTS
 */
 void flow_shop_buy(int itemId) {
-    /* TODO: ²éÉÌÆ·±í²¢¼ì²éÏÂ±ê/ÊÇ·ñÒÑÂô¿Õ/½ğ±Ò¹»²»¹» ¡ú ¿ÛÇ® ¡ú °´ÀàĞÍ·¢»õ
-       £¨ÎäÆ÷/Ò©Æ·/Ç¿»¯¼Á/Éı¼¶ÎäÆ÷£©¡ú ÉèÖÃ shop.sold[itemId]=1 */
+    /* TODO: æŸ¥å•†å“è¡¨å¹¶æ£€æŸ¥ä¸‹æ ‡/æ˜¯å¦å·²å–ç©º/é‡‘å¸å¤Ÿä¸å¤Ÿ â†’ æ‰£é’± â†’ æŒ‰ç±»å‹å‘è´§
+       ï¼ˆæ­¦å™¨/è¯å“/å¼ºåŒ–å‰‚/å‡çº§æ­¦å™¨ï¼‰â†’ è®¾ç½® shop.sold[itemId]=1 */
     (void)itemId;
+    struct GameState* state = &runtimeData.game;
+    struct Player* player = &state->player;
+    if (itemId < 0 || itemId >= SHOP_ITEM_COUNT || itemId >= data_shop_count()) {
+        return;
+    }
+    if (state->shop.sold[itemId]) {
+        return;
+    }
+    const struct ShopItemDef* item = data_get_shop_item(itemId);
+    if (player->gold < item->price) {
+        return;
+    }
+    if (item->category == SHOP_CAT_POTION) {
+        if (player->hp >= player->maxHp) {
+            return;
+        }
+    }
+    else if (item->category == SHOP_CAT_WEAPON) {
+        if (player->weaponCount >= MAX_WEAPON_SLOTS)
+            return;
+    }
+    player->gold - +item->price;
+    int provide = 1;
+    switch (item->category){
+        case SHOP_CAT_WEAPON: {
+        int weaponlevel;
+        if (item->value > 0)
+            weaponlevel = item->value;
+        else
+            weaponlevel = 1;
+        provide = player_add_weapon(player, item->weaponId, weaponlevel);
+        break;
+    }
+        case SHOP_CAT_POTION: {
+            int heal = rules_heal_amount(player->maxHp, item->value);
+            player_heal(player, heal);
+            break;
+        }
+        case SHOP_CAT_BOOST:
+            player_apply_upgrade(player, item->effect, item->value);
+            break;
+        default:
+            provide = 0;
+            break;
+}
+    if (!provide) {
+        player->gold += item->price;
+        return;
+    }
+    state->shop.sold[itemId] = 1;
 }
 
-/* ×÷ÓÃ£ºÉÌµêÉı¼¶ÎäÆ÷£º¿Û½ğ±Ò²¢ÌáÉıÎäÆ÷µÈ¼¶ */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı weaponSlot£»Êı¾İ runtimeData.game.player.gold¡¢player.weapons[weaponSlot]
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºrules_weapon_upgrade_cost(slot->level)¡¢player_upgrade_weapon(&state->player, weaponSlot)
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºMAX_WEAPON_SLOTS¡¢WEAPON_MAX_LEVEL
+/* ->ä½œç”¨ï¼šå•†åº—å‡çº§æ­¦å™¨ï¼šæ‰£é‡‘å¸å¹¶æå‡æ­¦å™¨ç­‰çº§ */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° weaponSlotï¼›æ•°æ® runtimeData.game.player.goldã€player.weapons[weaponSlot]
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šrules_weapon_upgrade_cost(slot->level)ã€player_upgrade_weapon(&state->player, weaponSlot)
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šMAX_WEAPON_SLOTSã€WEAPON_MAX_LEVEL
 */
 void flow_shop_upgrade_weapon(int weaponSlot) {
-    /* TODO: ÕÒÎäÆ÷À¸ÀïµÚ weaponSlot °ÑÎäÆ÷ ¡ú ÓÃ rules_weapon_upgrade_cost Ëã¼Û¸ñ ¡ú ¼ì²é½ğ±Ò ¡ú ¿ÛÇ®²¢Éı¼¶ */
+    /* TODO: æ‰¾æ­¦å™¨æ é‡Œç¬¬ weaponSlot æŠŠæ­¦å™¨ â†’ ç”¨ rules_weapon_upgrade_cost ç®—ä»·æ ¼ â†’ æ£€æŸ¥é‡‘å¸ â†’ æ‰£é’±å¹¶å‡çº§ */
     (void)weaponSlot;
+    struct GameState* state = &runtimeData.game;
+    struct Player* player = &state->player;
+    struct WeaponSlot* slot;
+    slot = &player->weapons[weaponSlot];
+    if (slot->weaponId = -1)
+        return;
+    if (slot->level >= WEAPON_MAX_LEVEL)
+        return;
+    if (rules_weapon_upgrade_cost(slot->level) < 0)
+        return;
+    if (player->gold < rules_weapon_upgrade_cost(slot->level))
+        return;
+    player->gold -= rules_weapon_upgrade_cost(slot->level);
+    if (!player_upgrade_weapon(player, weaponSlot)) {
+        player->gold += rules_weapon_upgrade_cost(slot->level);
+        return;
+    }
 }
 
-/* ×÷ÓÃ£º½øÈëÏÂÒ»¹Ø£º¹Ø¿¨ºÅ¼Ó 1 ²¢¹Ø±Õ½áËã±ê¼Ç */
-/* ÓÃµ½µÄ²ÎÊı/Êı¾İ£ºÎŞ²ÎÊı£»Êı¾İ runtimeData.game.level¡¢player.maxHp / hp¡¢shop.fromLevelEnd¡¢levelTimeMs¡¢levelRemainMs¡¢spawnTimerMs¡¢wavesSpawned¡¢levelKillCount¡¢levelExpGained¡¢levelGoldGained
-   ÒªÓÃµÄº¯Êı/È¡Êı½Ó¿Ú£ºdata_get_level¡¢rules_heal_amount¡¢player_heal¡¢enemy_clear_all¡¢bullet_clear_all¡¢enemy_spawn_batch¡¢game_state_save_level_start
-   ÓÃµ½µÄºê/Ã¶¾Ù£ºTOTAL_LEVELS¡¢LEVEL_START_HEAL_PERCENT¡¢PHASE_BATTLE
+/* ä½œç”¨ï¼šè¿›å…¥ä¸‹ä¸€å…³ï¼šå…³å¡å·åŠ  1 å¹¶å…³é—­ç»“ç®—æ ‡è®° */
+/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šæ— å‚æ•°ï¼›æ•°æ® runtimeData.game.levelã€player.maxHp / hpã€shop.fromLevelEndã€levelTimeMsã€levelRemainMsã€spawnTimerMsã€wavesSpawnedã€levelKillCountã€levelExpGainedã€levelGoldGained
+   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šdata_get_levelã€rules_heal_amountã€player_healã€enemy_clear_allã€bullet_clear_allã€enemy_spawn_batchã€game_state_save_level_start
+   ç”¨åˆ°çš„å®/æšä¸¾ï¼šTOTAL_LEVELSã€LEVEL_START_HEAL_PERCENTã€PHASE_BATTLE
 */
 void flow_enter_next_level(void) {
-    /* TODO: ¹Ø¿¨ºÅ¼Ó 1£¬¹Ø±Õ fromLevelEnd£¬°´ĞÂ¹Ø¿¨³õÊ¼»¯µĞÈË/×Óµ¯/µ¹¼ÆÊ±²¢ÇĞµ½¶ÔÓ¦½×¶Î */
+    /* TODO: å…³å¡å·åŠ  1ï¼Œå…³é—­ fromLevelEndï¼ŒæŒ‰æ–°å…³å¡åˆå§‹åŒ–æ•Œäºº/å­å¼¹/å€’è®¡æ—¶å¹¶åˆ‡åˆ°å¯¹åº”é˜¶æ®µ */
+    
+    //è·å–æ¸¸æˆçŠ¶æ€
+    struct GameState* state = &runtimeData.game;
+        
+    //è®¡ç®—ä¸‹ä¸€å…³çš„ç¼–å·
+    int nextLevel = state->level + 1;
+
+    //åˆå§‹åŒ–ä¸‹ä¸€å…³
+    flow_begin_level(nextLevel, 1);
+
+    //è¿›å…¥ä¸‹ä¸€å…³ä¹‹åå…³é—­å•†åº—ç»“ç®—æ ‡è®°
+    if(state->level == nextLevel)
+        state->shop.fromLevelEnd = 0; 
 }

@@ -142,10 +142,34 @@ int rules_exp_to_next(int level) {
    用到的宏/枚举：TOTAL_LEVELS（第 10 关 Boss 判定）
 */
 int rules_level_pass(const struct GameState* state) {
-    /* TODO: 玩家活着；普通关（倒计时 30~60 秒）在 levelRemainMs 归零时过关，
-       或者 wavesSpawned >= 关卡表 totalWaves 且场上无活敌时提前过关；
-       Boss 关不看时间，只看 Boss 是否被击败 */
-    (void)state;
+    if (state == nullptr || state->player.alive == 0 || state->isTutorial != 0) {
+        return 0;
+    }
+
+    const struct LevelDef* levelDef = data_get_level(state->level);
+
+    int isBossLevel =
+        state->isBossLevel != 0 ||
+        state->level == TOTAL_LEVELS ||
+        (levelDef != nullptr && levelDef->isBoss != 0);
+
+    if (isBossLevel) {
+        return enemy_has_alive_boss(state) == 0 ? 1 : 0;
+    }
+
+    if (levelDef == nullptr) {
+        return 0;
+    }
+
+    if (state->levelRemainMs <= 0) {
+        return 1;
+    }
+
+    if (state->wavesSpawned >= levelDef->totalWaves &&
+        enemy_count_alive(state) == 0) {
+        return 1;
+    }
+
     return 0;
 }
 
@@ -154,10 +178,27 @@ int rules_level_pass(const struct GameState* state) {
    要用的函数/取数接口：按用时和受击次数分档返回 0~3
 */
 int rules_rating(int elapsedMs, int hitCount) {
-    /* TODO: 按用时和受击次数分档返回 0=S / 1=A / 2=B / 3=C */
-    (void)elapsedMs;
-    (void)hitCount;
-    return 3;
+    if (elapsedMs < 0) {
+        elapsedMs = 0;
+    }
+
+    if (hitCount < 0) {
+        hitCount = 0;
+    }
+
+    if (elapsedMs <= 10 * 60 * 1000 && hitCount <= 10) {
+        return 0;  // S
+    }
+
+    if (elapsedMs <= 15 * 60 * 1000 && hitCount <= 20) {
+        return 1;  // A
+    }
+
+    if (elapsedMs <= 20 * 60 * 1000 && hitCount <= 40) {
+        return 2;  // B
+    }
+
+    return 3;      // C
 }
 
 /* 作用：算本局得分 */
@@ -204,18 +245,26 @@ int rules_score(const struct GameState* state) {
    要用的函数/取数接口：斜向乘 0.7071；无输入返回 0
 */
 int rules_move_dir(int dirX, int dirY, float* outX, float* outY) {
-    /* TODO: 斜向乘 0.7071；两者都为 0 返回 0；有方向返回 1，把结果写进 outX/outY */
+    if (outX == nullptr || outY == nullptr) {
+        return 0;
+    }
+
+    *outX = 0.0f;
+    *outY = 0.0f;
+
+    if (dirX == 0 && dirY == 0) {
+        return 0;
+    }
+
     float factor = 1.0f;
+
     if (dirX != 0 && dirY != 0) {
         factor = 0.7071f;
     }
-    if (outX != nullptr) {
-        *outX = dirX * factor;
-    }
 
-    if (outY != nullptr) {
-        *outY = dirY * factor;
-    }
+    *outX = dirX * factor;
+    *outY = dirY * factor;
+
     return 1;
 }
 
