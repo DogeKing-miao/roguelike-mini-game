@@ -401,6 +401,35 @@ void bullet_clear_all(struct GameState* state) {
 */
 int bullet_spawn(struct GameState* state, int owner, float x, float y,
                  float dirX, float dirY, float speed, int damage, int radius) {
+    float length = sqrtf(dirX * dirX + dirY * dirY);
+    if (length <= 0.0001f) {
+        return -1;
+    }
+    int slot = -1;
+    for (int i = 0; i < MAX_BULLETS; i++) {
+        if (!state->bullets[i].alive) {
+            slot = i;
+            break;
+        }
+    }
+    if (slot < 0) {
+        return -1;
+    }
+    struct Bullet* bullet = &state->bullets[slot];
+    memset(bullet, 0, sizeof(*bullet));
+
+    bullet->alive = 1;
+    bullet->owner = owner;
+    bullet->x = x;
+    bullet->y = y;
+    bullet->dirX = dirX / length;
+    bullet->dirY = dirY / length;
+    bullet->speed = speed;
+    bullet->damage = damage > 0 ? damage : 0;
+    bullet->radius = radius > 0 ? radius : 0;
+    bullet->pierce = 0;
+
+    return slot;
     /* TODO: 找空槽写入子弹属性，alive=1，lifeMs 设默认存活时间（比如 3000ms），返回槽位下标；没空位返回 -1 */
     (void)state;
     (void)owner;
@@ -420,6 +449,50 @@ int bullet_spawn(struct GameState* state, int owner, float x, float y,
    用到的宏/枚举：MAX_BULLETS、MAX_ENEMIES、FIELD_LEFT / FIELD_RIGHT / FIELD_TOP / FIELD_BOTTOM
 */
 void bullet_update_all(struct GameState* state, int dlt) {
+    float dt = (float)dlt / 1000.0f;
+	for (int i = 0;i < MAX_BULLETS;i++) {
+		struct Bullet* bullet = &state->bullets[i];
+		if (!bullet->alive) {
+			continue;
+		}
+		bullet->x += bullet->dirX * bullet->speed * dt;
+		bullet->y += bullet->dirY * bullet->speed * dt;
+
+        /*越界或则删除并处理下一个*/
+        if (bullet->x < FIELD_LEFT || bullet->x > FIELD_RIGHT ||
+            bullet->y < FIELD_TOP || bullet->y > FIELD_BOTTOM) {
+            bullet->alive = 0;
+            continue;
+        }
+		//玩家发射的子弹，检测是否打中敌人并进行伤害处理
+        if (bullet->owner == 0) {
+            for (int j = 0; j < MAX_ENEMIES; j++) {
+                struct Enemy* enemy = &state->enemies[j];
+                if (!enemy->alive) {
+                    continue;
+                }
+                if (!rules_circle_hit(bullet->x, bullet->y, (float)bullet->radius,
+                    enemy->x, enemy->y, enemy->radius)) {
+                    continue;
+                }
+
+                enemy_take_damage(state, j, bullet->damage, 0);
+                if (bullet->pierce > 0) {
+                    bullet->pierce--;
+                }
+                else {
+                    bullet->alive = 0;
+                }
+                break;
+            }
+        }
+		//若是敌人发射的子弹，检测是否打中玩家并进行伤害处理
+        else if (state->player.alive &&
+            rules_circle_hit(bullet->x, bullet->y, (float)bullet->radius,
+                state->player.x, state->player.y, state->player.radius)) {
+            player_take_damage(state, bullet->damage);
+            bullet->alive = 0;
+        }
     /* TODO: 遍历活子弹：移动 → 出界/超时回收 → 按 owner 和敌人/玩家做圆碰撞结算 */
     (void)state;
     (void)dlt;
