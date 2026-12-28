@@ -63,6 +63,15 @@ static void discard_input_messages(void) {
     }
 }
 
+/* 作用：按字号设置本页文字，字重固定为常规（不带字重的 settextstyle 会沿用上一页的粗体） */
+/* 用到的参数/数据：height 字高
+   要用的函数/取数接口：settextstyle
+   用到的宏/枚举：FW_NORMAL
+*/
+static void use_font(int height) {
+    settextstyle(height, 0, L"微软雅黑", 0, 0, FW_NORMAL, false, false, false);
+}
+
 /* 作用：在 left 到 right 这段宽度里居中写一行字 */
 /* 用到的参数/数据：text 要写的字、left/right 左右边界、y 纵坐标
    要用的函数/取数接口：textwidth、outtextxy
@@ -73,7 +82,7 @@ static void draw_text_centered(const wchar_t* text, int left, int right, int y) 
 
 /* 作用：画一个圆角按钮；enabled=0 是灰色，primary=1 是橙色，其余是米白色 */
 /* 用到的参数/数据：left/top/right/bottom 按钮范围、label 按钮字、enabled 是否可用、primary 是否主按钮
-   要用的函数/取数接口：solidroundrect、roundrect、setlinestyle、settextstyle、textheight、draw_text_centered
+   要用的函数/取数接口：solidroundrect、roundrect、setlinestyle、use_font、textheight、draw_text_centered
    用到的宏/枚举：PS_SOLID
 */
 static void draw_button(int left, int top, int right, int bottom, const wchar_t* label, int enabled, int primary) {
@@ -102,7 +111,7 @@ static void draw_button(int left, int top, int right, int bottom, const wchar_t*
     roundrect(left, top, right, bottom, 16, 16);
     setlinestyle(PS_SOLID, 1);
 
-    settextstyle(24, 0, L"微软雅黑");
+    use_font(24);
     settextcolor(textColor);
     draw_text_centered(label, left, right, top + (bottom - top - textheight(label)) / 2);
 }
@@ -182,7 +191,7 @@ static void draw_card(int left, const struct CharacterDef* character, int select
 
     /* 角色名 */
     utf8_to_wide(character->name, name, MAX_NAME_LEN * 2);
-    settextstyle(32, 0, L"微软雅黑");
+    use_font(32);
     settextcolor(RGB(52, 46, 40));
     draw_text_centered(name, left, right, CARD_TOP + 22);
 
@@ -194,7 +203,7 @@ static void draw_card(int left, const struct CharacterDef* character, int select
         swprintf(weaponName, MAX_NAME_LEN * 2, L"未知");
     }
     swprintf(weaponText, 96, L"初始武器：%ls", weaponName);
-    settextstyle(16, 0, L"微软雅黑");
+    use_font(16);
     settextcolor(RGB(120, 110, 96));
     draw_text_centered(weaponText, left, right, CARD_TOP + 72);
 
@@ -209,7 +218,7 @@ static void draw_card(int left, const struct CharacterDef* character, int select
     swprintf(attr[4], 64, L"暴击率：%d%%", character->critRate);
     swprintf(attr[5], 64, L"暴击伤害：%d%%", character->critDamage);
     swprintf(attr[6], 64, L"每秒回复：%d", character->hpRegen);
-    settextstyle(18, 0, L"微软雅黑");
+    use_font(18);
     settextcolor(RGB(60, 56, 50));
     for (i = 0; i < 7; i++) {
         outtextxy(left + 28, CARD_TOP + 114 + i * 27, attr[i]);
@@ -218,7 +227,7 @@ static void draw_card(int left, const struct CharacterDef* character, int select
     /* 天赋说明，按卡片宽度自动换行 */
     utf8_to_wide(character->talentDesc, talentText, MAX_TEXT_LEN * 2);
     swprintf(talent, MAX_TEXT_LEN * 2 + 8, L"天赋：%ls", talentText);
-    settextstyle(16, 0, L"微软雅黑");
+    use_font(16);
     settextcolor(RGB(110, 100, 88));
     draw_wrapped_text(talent, left + 28, CARD_TOP + 312, CARD_WIDTH - 56, 22, 4);
 }
@@ -276,16 +285,16 @@ void character_select_page_draw(int dlt) {
     setbkmode(TRANSPARENT);
 
     /* 标题和提示 */
-    settextstyle(44, 0, L"微软雅黑");
+    use_font(44);
     settextcolor(RGB(52, 46, 40));
     draw_text_centered(L"选择角色", 0, WINDOW_WIDTH, 34);
-    settextstyle(18, 0, L"微软雅黑");
+    use_font(18);
     settextcolor(RGB(130, 120, 106));
     draw_text_centered(L"点击卡片选择角色，再点「开始游戏」", 0, WINDOW_WIDTH, 96);
 
     /* 角色卡 */
     if (count == 0) {
-        settextstyle(24, 0, L"微软雅黑");
+        use_font(24);
         settextcolor(RGB(150, 146, 138));
         draw_text_centered(L"暂无角色数据", 0, WINDOW_WIDTH, 330);
     }
