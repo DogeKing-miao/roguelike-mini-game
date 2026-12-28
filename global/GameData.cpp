@@ -12,7 +12,7 @@ static void initCharacters(void) {
 		.id = 0,
 		.name = "探险者",
 		.maxHp = 100,
-		.moveSpeed = 5,
+		.moveSpeed = 50,
 		.attackSpeedPercent = 100,
 		.damage = 10,
 		.critRate = 10,
@@ -25,7 +25,7 @@ static void initCharacters(void) {
 	   .id = 1,
 	   .name = "重甲骑士",
 	   .maxHp = 160,
-	   .moveSpeed = 3,
+	   .moveSpeed = 30,
 	   .attackSpeedPercent = 90,
 	   .damage = 14,
 	   .critRate = 5,
@@ -38,7 +38,7 @@ static void initCharacters(void) {
 	   .id = 2,
 	   .name = "吟游诗人",
 	   .maxHp = 70,
-	   .moveSpeed = 7,
+	   .moveSpeed = 70,
 	   .attackSpeedPercent = 130,
 	   .damage = 7,
 	   .critRate = 25,
@@ -150,85 +150,349 @@ static void initLevels(void) {
 	g_levels[1] = (struct LevelDef){
 		.id = 1,
 		.isBoss = 0,
-		.durationMs = 30000,
-		.spawnIntervalMs = 5000,
-		.spawnCount = 3,
+		.durationMs =25000,
+		.spawnIntervalMs = 3500,
+		.spawnCount = 2,
 		.totalWaves = 5,
 		.enemyTypeCount = 2,
 		.enemyTypeIds = { 0, 1 }
 	};
 	g_levels[2] = (struct LevelDef){
 		.id = 2,
+		.isBoss = 0,
+		.durationMs = 30000,
+		.spawnIntervalMs = 3000,
+		.spawnCount = 3,
+		.totalWaves = 5,
+		.enemyTypeCount = 2,
+		.enemyTypeIds = { 0, 1 }
+	};
+	g_levels[3] = (struct LevelDef){
+		.id = 3,
+		.isBoss = 0,
+		.durationMs = 35000,
+		.spawnIntervalMs = 2800,
+		.spawnCount = 2,
+		.totalWaves = 6,
+		.enemyTypeCount = 2,
+		.enemyTypeIds = { 0, 1 }
+	};
+	g_levels[4] = (struct LevelDef){
+		.id = 4,
 		.isBoss = 1,
-		.durationMs = 0,
+		.durationMs = 25000,
 		.spawnIntervalMs = 0,
 		.spawnCount = 1,
-		.totalWaves = 0,
+		.totalWaves = 1,
 		.enemyTypeCount = 1,
 		.enemyTypeIds = { 2 }
 	};
-	g_levelCount = 2 + 1;
+	g_levels[5] = (struct LevelDef){
+		.id = 5,
+		.isBoss = 0,
+		.durationMs = 40000,
+		.spawnIntervalMs = 2200,
+		.spawnCount = 3,
+		.totalWaves = 7,
+		.enemyTypeCount = 2,
+		.enemyTypeIds = { 0, 1 }
+	};
+	g_levels[6] = (struct LevelDef){
+		.id = 6,
+		.isBoss = 0,
+		.durationMs = 45000,
+		.spawnIntervalMs = 2200,
+		.spawnCount = 3,
+		.totalWaves = 8,
+		.enemyTypeCount = 2,
+		.enemyTypeIds = { 0, 1 }
+	};
+	g_levels[7] = (struct LevelDef){
+		.id = 7,
+		.isBoss = 0,
+		.durationMs = 50000,
+		.spawnIntervalMs = 2000,
+		.spawnCount = 4,
+		.totalWaves = 9,
+		.enemyTypeCount = 2,
+		.enemyTypeIds = { 0, 1 }
+	};
+	g_levels[8] = (struct LevelDef){
+		.id = 8,
+		.isBoss = 0,
+		.durationMs = 55000,
+		.spawnIntervalMs = 2000,
+		.spawnCount = 4,
+		.totalWaves = 10,
+		.enemyTypeCount = 2,
+		.enemyTypeIds = { 0, 1 }
+	};
+	g_levels[9] = (struct LevelDef){
+		.id = 9,
+		.isBoss = 1,
+		.durationMs = 60000,
+		.spawnIntervalMs = 1800,
+		.spawnCount = 1,
+		.totalWaves = 7,
+		.enemyTypeCount = 3,
+		.enemyTypeIds = { 0, 1 ,2}
+	};
+	g_levels[10] = (struct LevelDef){
+		.id = 10,
+		.isBoss = 1,
+		.durationMs = 6000,
+		.spawnIntervalMs = 1800,
+		.spawnCount = 2,
+		.totalWaves = 5,
+		.enemyTypeCount = 1,
+		.enemyTypeIds = { 2 }
+	};
+#
+	g_levelCount = TOTAL_LEVELS + 1;
 }
 
 struct UpgradeCardDef g_upgrades[MAX_UPGRADES];
 static int g_upgradeCount = 0;
 static void initUpgrades(void) {
 	struct UpgradeCardDef g_upgradeCards[] = {
-	{
-		.id = 0,
-		.name = "利爪",
-		.weight = 25,
-		.effect = EFFECT_ADD_DAMAGE,
-		.value = 3,
-		.rarity = 0,
-		.desc = "攻击力 +3"
-	},
-	{
-		.id = 1,
-		.name = "坚韧外壳",
-		.weight = 15,
-		.effect = EFFECT_ADD_MAX_HP,
-		.value = 15,
-		.rarity = 1,
-		.desc = "最大生命值 +15"
-	},
-	{
-		.id = 2,
-		.name = "疾风步",
-		.weight = 10,
-		.effect = EFFECT_ADD_MOVE_SPEED,
-		.value = 1,
-		.rarity = 2,
-		.desc = "移动速度 +1"
-	}
-	g_upgradeCount = 3;
+		{
+			.id = 0,
+			.name = "利爪",
+			.weight = 25,
+			.effect = EFFECT_ADD_DAMAGE,
+			.value = 3,
+			.rarity = 0,
+			.desc = "攻击力 +3"
+		},
+		{
+			.id = 1,
+			.name = "坚韧外壳",
+			.weight = 15,
+			.effect = EFFECT_ADD_MAX_HP,
+			.value = 15,
+			.rarity = 1,
+			.desc = "最大生命值 +15"
+		},
+		{
+			.id = 2,
+			.name = "疾风步",
+			.weight = 10,
+			.effect = EFFECT_ADD_MOVE_SPEED,
+			.value = 1,
+			.rarity = 2,
+			.desc = "移动速度 +1"
+		},
+		{
+			.id = 3,
+			.name = "锐齿",
+			.weight = 22,
+			.effect = EFFECT_ADD_DAMAGE,
+			.value = 5,
+			.rarity = 0,
+			.desc = "攻击力 +5"
+		},
+		{
+			.id = 4,
+			.name = "厚皮",
+			.weight = 14,
+			.effect = EFFECT_ADD_MAX_HP,
+			.value = 25,
+			.rarity = 1,
+			.desc = "最大生命值 +25"
+		},
+		{
+			.id = 5,
+			.name = "踏风",
+			.weight = 9,
+			.effect = EFFECT_ADD_MOVE_SPEED,
+			.value = 2,
+			.rarity = 2,
+			.desc = "移动速度 +2"
+		},
+		{
+			.id = 6,
+			.name = "破甲刃",
+			.weight = 12,
+			.effect = EFFECT_ADD_DAMAGE,
+			.value = 8,
+			.rarity = 1,
+			.desc = "攻击力 +8"
+		},
+		{
+			.id = 7,
+			.name = "生命结晶",
+			.weight = 11,
+			.effect = EFFECT_ADD_MAX_HP,
+			.value = 40,
+			.rarity = 2,
+			.desc = "最大生命值 +40"
+		},
+		{
+			.id = 8,
+			.name = "瞬步",
+			.weight = 6,
+			.effect = EFFECT_ADD_MOVE_SPEED,
+			.value = 3,
+			.rarity = 3,
+			.desc = "移动速度 +3"
+		},
+		{
+			.id = 9,
+			.name = "狂爪",
+			.weight = 10,
+			.effect = EFFECT_ADD_DAMAGE,
+			.value = 12,
+			.rarity = 2,
+			.desc = "攻击力 +12"
+		},
+		{
+			.id = 10,
+			.name = "磐石护甲",
+			.weight = 8,
+			.effect = EFFECT_ADD_MAX_HP,
+			.value = 60,
+			.rarity = 3,
+			.desc = "最大生命值 +60"
+		},
+		{
+			.id = 11,
+			.name = "追风靴",
+			.weight = 5,
+			.effect = EFFECT_ADD_MOVE_SPEED,
+			.value = 4,
+			.rarity = 3,
+			.desc = "移动速度 +4"
+		},
+		{
+			.id = 12,
+			.name = "弑敌锋刃",
+			.weight = 7,
+			.effect = EFFECT_ADD_DAMAGE,
+			.value = 18,
+			.rarity = 3,
+			.desc = "攻击力 +18"
+		},
+		{
+			.id = 13,
+			.name = "远古血脉",
+			.weight = 4,
+			.effect = EFFECT_ADD_MAX_HP,
+			.value = 100,
+			.rarity = 4,
+			.desc = "最大生命值 +100"
+		},
+		{
+			.id = 14,
+			.name = "流云",
+			.weight = 3,
+			.effect = EFFECT_ADD_MOVE_SPEED,
+			.value = 5,
+			.rarity = 4,
+			.desc = "移动速度 +5"
+		},
+		{
+			.id = 15,
+			.name = "万钧之刺",
+			.weight = 3,
+			.effect = EFFECT_ADD_DAMAGE,
+			.value = 25,
+			.rarity = 4,
+			.desc = "攻击力 +25"
+		}
 	};
+	g_upgradeCount = 16;
+}
+
 
 static struct ShopItemDef g_shopItems[MAX_SHOP_ITEMS];
 static int g_shopCount = 0;
-static void initShopItems(void) {
+
+static void initShopItems(void)
+{
 	g_shopItems[0] = (struct ShopItemDef){
-	   .id = 0,
-	   .name = "生命药水",
-	   .category = 1,
-	   .price = 15,
-	   .effect = UPGRADE_MAX_HP,
-	   .value = 20,
-	   .weaponId = -1,
-	   .desc = "恢复生命上限"
+		.id = 0,
+		.name = "生命药水",
+		.category = 1,
+		.price = 15,
+		.effect = UPGRADE_MAX_HP,
+		.value = 20,
+		.weaponId = -1,
+		.desc = "恢复生命上限"
 	};
 	g_shopItems[1] = (struct ShopItemDef){
-	   .id = 1,
-	   .name = "强化剂",
-	   .category = 2,
-	   .price = 25,
-	   .effect = UPGRADE_ATTACK,
-	   .value = 5,
-	   .weaponId = -1,
-	   .desc = "提升攻击力"
+		.id = 1,
+		.name = "强化剂",
+		.category = 2,
+		.price = 25,
+		.effect = UPGRADE_ATTACK,
+		.value = 5,
+		.weaponId = -1,
+		.desc = "提升攻击力"
 	};
-	g_shopCount = 2;
+	g_shopItems[2] = (struct ShopItemDef){
+		.id = 2,
+		.name = "臻品强化剂",
+		.category = 2,
+		.price = 60,
+		.effect = UPGRADE_ATTACK,
+		.value = 15,
+		.weaponId = -1,
+		.desc = "大幅提升攻击力"
+	};
+	g_shopItems[3] = (struct ShopItemDef){
+		.id = 3,
+		.name = "幽牙短刃",
+		.category = 0,
+		.price = 80,
+		.effect = UPGRADE_ATTACK,
+		.value = 8,
+		.weaponId = 0,
+		.desc = "幽光短刃，攻速快"
+	};
+	g_shopItems[4] = (struct ShopItemDef){
+		.id = 4,
+		.name = "赤骨长矛",
+		.category = 0,
+		.price = 120,
+		.effect = UPGRADE_ATTACK,
+		.value = 14,
+		.weaponId = 1,
+		.desc = "长柄骨矛，攻击距离更远"
+	};
+	g_shopItems[5] = (struct ShopItemDef){
+		.id = 5,
+		.name = "暗影斩刀",
+		.category = 0,
+		.price = 180,
+		.effect = UPGRADE_ATTACK,
+		.value = 22,
+		.weaponId = 2,
+		.desc = "暗影之力，伤害凌厉"
+	};
+	g_shopItems[6] = (struct ShopItemDef){
+		.id = 6,
+		.name = "荒古妖斧",
+		.category = 0,
+		.price = 280,
+		.effect = UPGRADE_ATTACK,
+		.value = 35,
+		.weaponId = 3,
+		.desc = "妖斧，重击造成高额伤害"
+	};
+	g_shopItems[7] = (struct ShopItemDef){
+		.id = 7,
+		.name = "影幽矢",
+		.category = 0,
+		.price = 220,
+		.effect = UPGRADE_ATTACK,
+		.value = 16,
+		.weaponId = 4,
+		.desc = "远程暗影箭矢，适合高速高暴击"
+	};
+
+	g_shopCount = 8;
 }
+
 
 static struct TutorialStepDef g_tutorialSteps[MAX_TUTORIAL_STEPS];
 static int g_tutorialCount = 0;
