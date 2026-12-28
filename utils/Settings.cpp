@@ -34,8 +34,8 @@ int settings_load(struct SettingsData* settings)
     {
         return 0;
     }
-    FILE* fp = fopen(SETTINGS_FILE_PATH, "rb");
-    if (fp == NULL)
+    FILE* fp = NULL;
+    if (fopen_s(&fp, SETTINGS_FILE_PATH, "rb") != 0 || fp == NULL)
     {
         settings_reset_default(settings);
         return 0;
@@ -78,8 +78,8 @@ int settings_save(const struct SettingsData* settings)
     {
         return 0;
     }
-    FILE* fp = fopen(SETTINGS_FILE_PATH, "wb");
-    if (fp == NULL)
+    FILE* fp = NULL;
+    if (fopen_s(&fp, SETTINGS_FILE_PATH, "wb") != 0 || fp == NULL)
         return 0;
 
     size_t writeLen = fwrite(settings, sizeof(struct SettingsData), 1, fp);
