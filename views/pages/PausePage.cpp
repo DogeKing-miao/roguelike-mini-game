@@ -1,7 +1,3 @@
-/**
- * 文件作用：暂停页：显示暂停菜单和放弃确认弹窗，所有按钮都用鼠标点击；战斗页/教程页按 Esc 或点右上角「暂停」按钮进入本页，暂停期间计时也停住。
- */
-
 #include <stdio.h>
 #include <easyx.h>
 #include "../Pages.h"
@@ -12,35 +8,158 @@
 #include "../../controller/GameFlow.h"
 #include "../../utils/Audio.h"
 
-/* 放弃确认弹窗开着吗：1 打开，0 关闭 */
 static int abandonDialogVisible = 0;
 
-/* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
-/* 用到的参数/数据：无参数；重置本页 static abandonDialogVisible = 0
-*/
 void pause_page_enter(void) {
-    /* TODO: 把 abandonDialogVisible 重置为 0（关闭放弃确认弹窗） */
+    abandonDialogVisible = 0;
 }
 
-/* 作用：每帧画本页界面并处理鼠标点击 */
-/* 用到的参数/数据：参数 dlt；读 runtimeData.game.phase / pausedFromPhase / level / player.hp / player.gold、runtimeData.settingsOrigin，本页 static abandonDialogVisible
-   要用的函数/取数接口：flow_resume、flow_restart_level、flow_open_shop、flow_abandon_game、view_goto(PAGE_TUTORIAL / BATTLE / SHOP / SETTINGS / MAIN_MENU)、audio_play_sfx、peekmessage、EasyX 绘制函数
-   用到的宏/枚举：PHASE_TUTORIAL、PAGE_TUTORIAL / BATTLE / SHOP / SETTINGS / MAIN_MENU
-*/
 void pause_page_draw(int dlt) {
-    (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
-    /* TODO 以后要做：
-    1. 先画一层深色遮罩，再画 5 个按钮：「继续游戏」「重开本关」「商店」「设置」「返回主菜单」和状态摘要（不要单独再放功能重复的「放弃本局」按钮）。
-    2. 鼠标左键点击按钮：
-       - 继续游戏 → flow_resume(); 按 phase 跳回 PAGE_TUTORIAL 或 PAGE_BATTLE
-       - 重开本关 → flow_restart_level(); 按 phase 跳回：PHASE_TUTORIAL → PAGE_TUTORIAL，否则 PAGE_BATTLE（玩家、击杀、伤害、用时、累计金币都会回滚到本关开头）
-       - 商店 → flow_open_shop(); view_goto(PAGE_SHOP)（逛完点「继续游戏」会回到暂停页）
-       - 设置 → runtimeData.settingsOrigin = 1; view_goto(PAGE_SETTINGS)
-       - 返回主菜单 → abandonDialogVisible = 1（弹放弃确认框）
-    3. abandonDialogVisible 为 1 时：画弹窗、「确认放弃本局并返回主菜单？」「当前进度会丢失，确定吗？」
-       和「确定」「取消」按钮，只处理弹窗里的鼠标点击。
-    4. 点「确定」→ flow_abandon_game(); view_goto(PAGE_MAIN_MENU)；
-       点「取消」→ abandonDialogVisible = 0。
-       弹窗打开时不要处理后面的暂停菜单按钮。
-    */
+    (void)dlt;
+    struct GameState* state = &runtimeData.game;
+
+    setbkmode(TRANSPARENT);
+    settextcolor(RGB(0, 0, 0));
+    setlinecolor(RGB(0, 0, 0));
+
+    settextstyle(40, 0, L"微软雅黑");
+    const wchar_t* title = L"暂停";
+    outtextxy((WINDOW_WIDTH - textwidth(title)) / 2, 80, title);
+
+    wchar_t summary[160];
+    if (state->pausedFromPhase == PHASE_TUTORIAL || state->isTutorial || state->level == 0) {
+        swprintf_s(summary, 160, L"教程关    生命：%d / %d    金币：%d",
+                   state->player.hp, state->player.maxHp, state->player.gold);
+    } else {
+        swprintf_s(summary, 160, L"第 %d 关    生命：%d / %d    金币：%d",
+                   state->level, state->player.hp, state->player.maxHp, state->player.gold);
+    }
+    settextstyle(22, 0, L"微软雅黑");
+    outtextxy((WINDOW_WIDTH - textwidth(summary)) / 2, 150, summary);
+
+    int buttonLeft = 460;
+    int buttonRight = 820;
+    int buttonTop = 220;
+    int buttonHeight = 52;
+    int buttonGap = 14;
+    const wchar_t* buttonTexts[5] = {
+        L"继续游戏",
+        L"重开本关",
+        L"商店",
+        L"设置",
+        L"返回主菜单"
+    };
+
+    settextstyle(26, 0, L"微软雅黑");
+    for (int i = 0; i < 5; ++i) {
+        int top = buttonTop + i * (buttonHeight + buttonGap);
+        int bottom = top + buttonHeight;
+        rectangle(buttonLeft, top, buttonRight, bottom);
+        const wchar_t* text = buttonTexts[i];
+        outtextxy(buttonLeft + (buttonRight - buttonLeft - textwidth(text)) / 2,
+                  top + (buttonHeight - textheight(text)) / 2, text);
+    }
+
+    int dialogLeft = 330;
+    int dialogRight = 950;
+    int dialogTop = 180;
+    int dialogBottom = 540;
+    int cancelLeft = 450;
+    int cancelRight = 610;
+    int confirmLeft = 670;
+    int confirmRight = 830;
+    int dialogButtonTop = 410;
+    int dialogButtonBottom = 466;
+
+    if (abandonDialogVisible) {
+        setfillcolor(RGB(255, 255, 255));
+        solidrectangle(dialogLeft, dialogTop, dialogRight, dialogBottom);
+        setlinecolor(RGB(0, 0, 0));
+        rectangle(dialogLeft, dialogTop, dialogRight, dialogBottom);
+
+        settextcolor(RGB(0, 0, 0));
+        settextstyle(36, 0, L"微软雅黑");
+        const wchar_t* dialogTitle = L"确认放弃本局并返回主菜单？";
+        outtextxy(dialogLeft + (dialogRight - dialogLeft - textwidth(dialogTitle)) / 2, 220, dialogTitle);
+
+        settextstyle(24, 0, L"微软雅黑");
+        const wchar_t* dialogMessage = L"当前进度会丢失，确定吗？";
+        outtextxy(dialogLeft + (dialogRight - dialogLeft - textwidth(dialogMessage)) / 2, 292, dialogMessage);
+
+        settextstyle(26, 0, L"微软雅黑");
+        rectangle(cancelLeft, dialogButtonTop, cancelRight, dialogButtonBottom);
+        const wchar_t* cancelText = L"取消";
+        outtextxy(cancelLeft + (cancelRight - cancelLeft - textwidth(cancelText)) / 2,
+                  dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(cancelText)) / 2,
+                  cancelText);
+
+        rectangle(confirmLeft, dialogButtonTop, confirmRight, dialogButtonBottom);
+        const wchar_t* confirmText = L"确定";
+        outtextxy(confirmLeft + (confirmRight - confirmLeft - textwidth(confirmText)) / 2,
+                  dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(confirmText)) / 2,
+                  confirmText);
+    }
+
+    ExMessage msg;
+    while (peekmessage(&msg, EX_MOUSE)) {
+        if (msg.message != WM_LBUTTONDOWN) {
+            continue;
+        }
+
+        if (abandonDialogVisible) {
+            if (msg.x >= confirmLeft && msg.x <= confirmRight &&
+                msg.y >= dialogButtonTop && msg.y <= dialogButtonBottom) {
+                audio_play_sfx("res/sounds/click.wav");
+                abandonDialogVisible = 0;
+                flow_abandon_game();
+                view_goto(PAGE_MAIN_MENU);
+                return;
+            }
+            if (msg.x >= cancelLeft && msg.x <= cancelRight &&
+                msg.y >= dialogButtonTop && msg.y <= dialogButtonBottom) {
+                audio_play_sfx("res/sounds/click.wav");
+                abandonDialogVisible = 0;
+                return;
+            }
+            continue;
+        }
+
+        if (msg.x < buttonLeft || msg.x > buttonRight) {
+            continue;
+        }
+
+        for (int i = 0; i < 5; ++i) {
+            int top = buttonTop + i * (buttonHeight + buttonGap);
+            int bottom = top + buttonHeight;
+            if (msg.y < top || msg.y > bottom) {
+                continue;
+            }
+
+            audio_play_sfx("res/sounds/click.wav");
+            if (i == 0) {
+                flow_resume();
+                if (state->phase == PHASE_TUTORIAL) {
+                    view_goto(PAGE_TUTORIAL);
+                } else {
+                    view_goto(PAGE_BATTLE);
+                }
+            } else if (i == 1) {
+                flow_restart_level();
+                if (state->phase == PHASE_TUTORIAL) {
+                    view_goto(PAGE_TUTORIAL);
+                } else {
+                    view_goto(PAGE_BATTLE);
+                }
+            } else if (i == 2) {
+                flow_open_shop();
+                view_goto(PAGE_SHOP);
+            } else if (i == 3) {
+                runtimeData.settingsOrigin = 1;
+                view_goto(PAGE_SETTINGS);
+            } else {
+                abandonDialogVisible = 1;
+            }
+            return;
+        }
+    }
 }
