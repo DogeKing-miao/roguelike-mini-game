@@ -385,7 +385,7 @@ void battle_page_draw(int dlt) {
         view_goto(PAGE_LEVEL_RESULT);
         break;
     case PHASE_DEFEAT:
-        view_goto(PAGE_STORY);
+        view_goto(PAGE_DEFEAT);
         break;
     case PHASE_VICTORY:
         view_goto(PAGE_VICTORY);
