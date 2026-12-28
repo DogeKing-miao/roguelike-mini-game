@@ -1,3 +1,2 @@
 # roguelike-mini-game
-Roguelike mini-game developed by a small team
-wish you like it
+这是有关肉鸽项目的产品原型图，产品流程图，产品可行性分析以及需求文档。
