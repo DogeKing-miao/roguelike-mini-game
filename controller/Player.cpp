@@ -234,11 +234,50 @@ void player_apply_upgrade(struct Player* player, int effect, int value) {
    用到的宏/枚举：MAX_WEAPON_SLOTS、MAX_ENEMIES
 */
 int player_weapons_update(struct GameState* state, int dlt) {
-    /* TODO: 遍历武器栏里的武器：冷却时间按 dlt 减少（不小于 0）；为 0 时找射程内最近敌人并调用 weapon_fire，重置冷却；
-       返回这一帧一共开了几次火 */
-    (void)state;
-    (void)dlt;
-    return 0;
+    int firedCount = 0;
+
+    if (state == nullptr || dlt < 0 || !state->player.alive) {
+        return 0;
+    }
+
+    for (int i = 0; i < MAX_WEAPON_SLOTS; i++) {
+        struct WeaponSlot* slot = &state->player.weapons[i];
+        const struct WeaponDef* weapon;
+        float range;
+        int targetIndex;
+
+        if (slot->weaponId < 0) {
+            continue;
+        }
+
+        weapon = data_get_weapon(slot->weaponId);
+        if (weapon == nullptr) {
+            continue;
+        }
+
+        if (slot->cooldownMs > dlt) {
+            slot->cooldownMs -= dlt;
+        } else {
+            slot->cooldownMs = 0;
+        }
+
+        if (slot->cooldownMs > 0) {
+            continue;
+        }
+
+        range = weapon->range + (float)state->player.weaponRangeBonus;
+        if (range < 0.0f) {
+            range = 0.0f;
+        }
+
+        targetIndex = weapon_find_nearest_enemy(
+            state, state->player.x, state->player.y, range);
+        if (targetIndex >= 0 && weapon_fire(state, i, targetIndex)) {
+            firedCount++;
+        }
+    }
+
+    return firedCount;
 }
 
 /* 作用：在以 (x,y) 为圆心、range 为半径的范围里找最近的活敌人 */
@@ -247,12 +286,35 @@ int player_weapons_update(struct GameState* state, int dlt) {
    用到的宏/枚举：MAX_ENEMIES
 */
 int weapon_find_nearest_enemy(const struct GameState* state, float x, float y, float range) {
-    /* TODO: 遍历活敌人，用 rules_distance_sq 比距离并检查是否在 range 内，返回最近的下标，没有就返回 -1 */
-    (void)state;
-    (void)x;
-    (void)y;
-    (void)range;
-    return -1;
+    int nearestIndex = -1;
+    float rangeSq;
+    float nearestDistanceSq = 0.0f;
+
+    if (state == nullptr || range < 0.0f) {
+        return -1;
+    }
+
+    rangeSq = range * range;
+    for (int i = 0; i < MAX_ENEMIES; i++) {
+        const struct Enemy* enemy = &state->enemies[i];
+        float distanceSq;
+
+        if (!enemy->alive) {
+            continue;
+        }
+
+        distanceSq = rules_distance_sq(x, y, enemy->x, enemy->y);
+        if (distanceSq > rangeSq) {
+            continue;
+        }
+
+        if (nearestIndex < 0 || distanceSq < nearestDistanceSq) {
+            nearestIndex = i;
+            nearestDistanceSq = distanceSq;
+        }
+    }
+
+    return nearestIndex;
 }
 
 /* 作用：让武器栏里第 slotIndex 把武器朝目标敌人开火一次 */
@@ -261,12 +323,58 @@ int weapon_find_nearest_enemy(const struct GameState* state, float x, float y, f
    用到的宏/枚举：MAX_WEAPON_SLOTS、MAX_ENEMIES
 */
 int weapon_fire(struct GameState* state, int slotIndex, int targetEnemyIndex) {
-    /* TODO: 算方向 → 调 rules_damage 算伤害和暴击 → 远程武器调 bullet_spawn 生成玩家子弹，近战武器直接扣目标血
-       → 重置这把武器的冷却；开火成功返回 1，失败返回 0 */
-    (void)state;
-    (void)slotIndex;
-    (void)targetEnemyIndex;
-    return 0;
+    struct Player* player;
+    struct WeaponSlot* slot;
+    const struct WeaponDef* weapon;
+    struct Enemy* target;
+    float dx;
+    float dy;
+    float range;
+    int isCrit = 0;
+    int damage;
+
+    if (state == nullptr || slotIndex < 0 || slotIndex >= MAX_WEAPON_SLOTS ||
+        targetEnemyIndex < 0 || targetEnemyIndex >= MAX_ENEMIES ||
+        !state->player.alive) {
+        return 0;
+    }
+
+    player = &state->player;
+    slot = &player->weapons[slotIndex];
+    target = &state->enemies[targetEnemyIndex];
+    if (slot->weaponId < 0 || !target->alive) {
+        return 0;
+    }
+
+    weapon = data_get_weapon(slot->weaponId);
+    if (weapon == nullptr) {
+        return 0;
+    }
+
+    dx = target->x - player->x;
+    dy = target->y - player->y;
+    range = weapon->range + (float)player->weaponRangeBonus;
+    if (range < 0.0f || rules_distance_sq(player->x, player->y, target->x, target->y) > range * range) {
+        return 0;
+    }
+
+    damage = rules_damage(player->damage + weapon->damage,
+                          player->damagePercent,
+                          player->critRate,
+                          player->critDamage,
+                          &isCrit);
+
+    if (weapon->isRanged) {
+        if (bullet_spawn(state, 0, player->x, player->y, dx, dy,
+                         weapon->bulletSpeed, damage, 5) < 0) {
+            return 0;
+        }
+    } else if (enemy_take_damage(state, targetEnemyIndex, damage, isCrit) <= 0) {
+        return 0;
+    }
+
+    slot->cooldownMs = weapon_cooldown(player, slot->weaponId);
+    return 1;
 }
 
 /* 作用：算某把武器按玩家攻速加成后的实际攻击间隔 */
@@ -275,8 +383,16 @@ int weapon_fire(struct GameState* state, int slotIndex, int targetEnemyIndex) {
    用到的宏/枚举：WEAPON_MAX_LEVEL（仅配置表字段，此处不直接用）
 */
 int weapon_cooldown(const struct Player* player, int weaponId) {
-    /* TODO: 取武器基础冷却和玩家 attackSpeedPercent，交给 rules_cooldown 计算并返回 */
-    (void)player;
-    (void)weaponId;
-    return 0;
+    const struct WeaponDef* weapon;
+
+    if (player == nullptr) {
+        return 0;
+    }
+
+    weapon = data_get_weapon(weaponId);
+    if (weapon == nullptr) {
+        return 0;
+    }
+
+    return rules_cooldown(weapon->cooldownMs, player->attackSpeedPercent);
 }
