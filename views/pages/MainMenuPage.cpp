@@ -47,6 +47,16 @@ void main_menu_page_draw(int dlt) {
     */
     int screenW = WINDOW_WIDTH;
     int screenH = WINDOW_HEIGHT;
+    int dialogLeft = screenW / 4;
+    int dialogTop = screenH / 4;
+    int dialogRight = screenW / 4 * 3;
+    int dialogBottom = screenH / 4 * 3;
+    int confirmLeft = screenW / 2 - 300;
+    int confirmRight = screenW / 2 - 100;
+    int cancelLeft = screenW / 2 + 100;
+    int cancelRight = screenW / 2 + 300;
+    int dialogButtonTop = dialogBottom - 110;
+    int dialogButtonBottom = dialogBottom - 40;
     setfillcolor(BLACK);
     solidrectangle(0, 0, screenW, screenH);
     setbkmode(TRANSPARENT);
@@ -74,16 +84,21 @@ void main_menu_page_draw(int dlt) {
         setfillcolor(BLACK);
         solidrectangle(0, 0, screenW, screenH);
         setfillcolor(WHITE);
-        solidrectangle(screenW / 4, screenH / 4, screenW / 4 * 3, screenH / 4 * 3);
+        solidrectangle(dialogLeft, dialogTop, dialogRight, dialogBottom);
         settextstyle(48, 0, _T("微软雅黑"));
         settextcolor(BLACK);
-        outtextxy(screenW / 2 - 96, 400, L"确认退出游戏？");
+        const wchar_t* dialogTitle = L"确认退出游戏？";
+        outtextxy((screenW - textwidth(dialogTitle)) / 2, dialogTop + 85, dialogTitle);
         settextcolor(WHITE);
         setfillcolor(BLACK);
-        solidrectangle(screenW / 2 - 300, 600, screenW / 2 - 100, 670);
-        solidrectangle(screenW / 2 + 100, 600, screenW / 2 + 300, 670);
-        outtextxy(screenW / 2 - 288, 600, L"确定");
-        outtextxy(screenW / 2 + 128, 600, L"取消");
+        solidrectangle(confirmLeft, dialogButtonTop, confirmRight, dialogButtonBottom);
+        solidrectangle(cancelLeft, dialogButtonTop, cancelRight, dialogButtonBottom);
+        outtextxy(confirmLeft + (confirmRight - confirmLeft - textwidth(L"确定")) / 2,
+                  dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"确定")) / 2,
+                  L"确定");
+        outtextxy(cancelLeft + (cancelRight - cancelLeft - textwidth(L"取消")) / 2,
+                  dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"取消")) / 2,
+                  L"取消");
     }
 
     ExMessage msg;
@@ -92,12 +107,12 @@ void main_menu_page_draw(int dlt) {
             continue;
         }
         if (exitDialogVisible) {
-            if (msg.x > screenW / 2 - 300 && msg.x < screenW / 2 - 100 &&
-                msg.y > 600 && msg.y < 670) {
+            if (msg.x > confirmLeft && msg.x < confirmRight &&
+                msg.y > dialogButtonTop && msg.y < dialogButtonBottom) {
                 game_runtime_request_exit();
             }
-            else if (msg.x > screenW / 2 + 100 && msg.x < screenW / 2 + 300 &&
-                     msg.y > 600 && msg.y < 670) {
+            else if (msg.x > cancelLeft && msg.x < cancelRight &&
+                     msg.y > dialogButtonTop && msg.y < dialogButtonBottom) {
                 exitDialogVisible = 0;
             }
             continue;
