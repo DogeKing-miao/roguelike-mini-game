@@ -11,7 +11,7 @@
 #include "../../controller/GameFlow.h"
 #include "../../utils/Audio.h"
 
-/* 退出确认弹窗开着吗：1 打开，0 关闭 */
+ /* 退出确认弹窗开着吗：1 打开，0 关闭 */
 static int exitDialogVisible = 0;
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
@@ -64,9 +64,9 @@ void main_menu_page_draw(int dlt) {
     settextstyle(192, 0, _T("微软雅黑"));
     int textW = textwidth(L"肉鸽游戏");
     int x = 0 + (screenW - textW) / 2;
-    outtextxy(x, 100, L"肉鸽游戏");
+    outtextxy(x, 50, L"肉鸽游戏");
     settextstyle(32, 0, _T("微软雅黑"));
-    outtextxy(screenW - 150, screenH - 200, L"dev1.0.0");
+    outtextxy(screenW - 150, screenH - 50, L"dev1.0.0");
     setfillcolor(WHITE);
     solidrectangle(x + 96, 300, 850, 360);
     solidrectangle(x + 96, 380, 850, 440);
@@ -94,11 +94,11 @@ void main_menu_page_draw(int dlt) {
         solidrectangle(confirmLeft, dialogButtonTop, confirmRight, dialogButtonBottom);
         solidrectangle(cancelLeft, dialogButtonTop, cancelRight, dialogButtonBottom);
         outtextxy(confirmLeft + (confirmRight - confirmLeft - textwidth(L"确定")) / 2,
-                  dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"确定")) / 2,
-                  L"确定");
+            dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"确定")) / 2,
+            L"确定");
         outtextxy(cancelLeft + (cancelRight - cancelLeft - textwidth(L"取消")) / 2,
-                  dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"取消")) / 2,
-                  L"取消");
+            dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"取消")) / 2,
+            L"取消");
     }
 
     ExMessage msg;
@@ -112,7 +112,7 @@ void main_menu_page_draw(int dlt) {
                 game_runtime_request_exit();
             }
             else if (msg.x > cancelLeft && msg.x < cancelRight &&
-                     msg.y > dialogButtonTop && msg.y < dialogButtonBottom) {
+                msg.y > dialogButtonTop && msg.y < dialogButtonBottom) {
                 exitDialogVisible = 0;
             }
             continue;
