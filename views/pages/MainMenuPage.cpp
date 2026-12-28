@@ -47,96 +47,82 @@ void main_menu_page_draw(int dlt) {
     */
     int screenW = WINDOW_WIDTH;
     int screenH = WINDOW_HEIGHT;
-    initgraph(screenW, screenH, EX_SHOWCONSOLE);
-    BeginBatchDraw();
-    ExMessage msg;
-    int running = 1;
-    while (running) {
-        cleardevice();
-        setbkmode(TRANSPARENT);
-        settextcolor(WHITE);
-        settextstyle(192, 0, _T("微软雅黑"));
-        int textW = textwidth(L"肉鸽游戏");
-        int x = 0 + (screenW - textW) / 2;
-        outtextxy(x, 100, L"肉鸽游戏");
-        settextstyle(32, 0, _T("微软雅黑"));
-        outtextxy(screenW - 150, screenH - 200, L"dev1.0.0");
+    setfillcolor(BLACK);
+    solidrectangle(0, 0, screenW, screenH);
+    setbkmode(TRANSPARENT);
+    settextcolor(WHITE);
+    settextstyle(192, 0, _T("微软雅黑"));
+    int textW = textwidth(L"肉鸽游戏");
+    int x = 0 + (screenW - textW) / 2;
+    outtextxy(x, 100, L"肉鸽游戏");
+    settextstyle(32, 0, _T("微软雅黑"));
+    outtextxy(screenW - 150, screenH - 200, L"dev1.0.0");
+    setfillcolor(WHITE);
+    solidrectangle(x + 96, 300, 850, 360);
+    solidrectangle(x + 96, 380, 850, 440);
+    solidrectangle(x + 96, 460, 850, 520);
+    solidrectangle(x + 96, 540, 850, 600);
+    solidrectangle(x + 96, 620, 850, 680);
+    settextstyle(48, 0, _T("微软雅黑"));
+    settextcolor(BLACK);
+    outtextxy(x + 128, 300, L"开始游戏");
+    outtextxy(x + 128, 380, L"设置");
+    outtextxy(x + 128, 460, L"玩法说明");
+    outtextxy(x + 128, 540, L"团队介绍");
+    outtextxy(x + 128, 620, L"退出游戏");
+    if (exitDialogVisible) {
+        setfillcolor(BLACK);
+        solidrectangle(0, 0, screenW, screenH);
         setfillcolor(WHITE);
-        solidrectangle(x + 96, 400, 850, 470);
-        solidrectangle(x + 96, 500, 850, 570);
-        solidrectangle(x + 96, 600, 850, 670);
-        solidrectangle(x + 96, 700, 850, 770);
-        solidrectangle(x + 96, 800, 850, 870);
+        solidrectangle(screenW / 4, screenH / 4, screenW / 4 * 3, screenH / 4 * 3);
         settextstyle(48, 0, _T("微软雅黑"));
         settextcolor(BLACK);
-        outtextxy(x + 128, 400, L"开始游戏");
-        outtextxy(x + 128, 500, L"设置");
-        outtextxy(x + 128, 600, L"玩法说明");
-        outtextxy(x + 128, 700, L"团队介绍");
-        outtextxy(x + 128, 800, L"退出游戏");
+        outtextxy(screenW / 2 - 96, 400, L"确认退出游戏？");
+        settextcolor(WHITE);
+        setfillcolor(BLACK);
+        solidrectangle(screenW / 2 - 300, 600, screenW / 2 - 100, 670);
+        solidrectangle(screenW / 2 + 100, 600, screenW / 2 + 300, 670);
+        outtextxy(screenW / 2 - 288, 600, L"确定");
+        outtextxy(screenW / 2 + 128, 600, L"取消");
+    }
+
+    ExMessage msg;
+    while (peekmessage(&msg, EX_MOUSE)) {
+        if (msg.message != WM_LBUTTONDOWN) {
+            continue;
+        }
         if (exitDialogVisible) {
-            setfillcolor(BLACK);
-            solidrectangle(0, 0, screenW, screenH);
-            setfillcolor(WHITE);
-            solidrectangle(screenW / 4, screenH / 4, screenW / 4 * 3, screenH / 4 * 3);
-            settextstyle(48, 0, _T("微软雅黑"));
-            settextcolor(BLACK);
-            outtextxy(screenW / 2 - 96, 400, L"确认退出游戏？");
-            settextcolor(WHITE);
-            setfillcolor(BLACK);
-            solidrectangle(screenW / 2 - 300, 600, screenW / 2 - 100, 670);
-            setfillcolor(BLACK);
-            solidrectangle(screenW / 2 + 100, 600, screenW / 2 + 300, 670);
-            outtextxy(screenW / 2 - 288, 600, L"确定");
-            outtextxy(screenW / 2 + 128, 600, L"取消");
-
-
-        }
-        FlushBatchDraw();
-        Sleep(16);
-        while (peekmessage(&msg, EX_MOUSE)) {
-            if (msg.message != WM_LBUTTONDOWN) continue;
-            if (exitDialogVisible) {
-                if (msg.message == WM_LBUTTONDOWN && msg.x > screenW / 2 - 300 && msg.x < screenW / 2 - 100 &&
-                    msg.y > 600 && msg.y < 670) {
-
-                    game_runtime_request_exit();
-                }
-                else if (msg.message == WM_LBUTTONDOWN && msg.x > screenW / 2 + 100 && msg.x < screenW / 2 + 300 &&
-                    msg.y > 600 && msg.y < 670)
-                    exitDialogVisible = 0;
+            if (msg.x > screenW / 2 - 300 && msg.x < screenW / 2 - 100 &&
+                msg.y > 600 && msg.y < 670) {
+                game_runtime_request_exit();
             }
-            else {
-                if (msg.message == WM_LBUTTONDOWN && msg.x > x + 96 && msg.x < 850 &&
-                    msg.y > 400 && msg.y < 470) {
-                    view_goto(PAGE_PLAYER_MODE);
-                }
-
-                else if (msg.message == WM_LBUTTONDOWN && msg.x > x + 96 && msg.x < 850 &&
-                    msg.y > 500 && msg.y < 570)
-                {
-                    runtimeData.settingsOrigin = 0;
-                    view_goto(PAGE_SETTINGS);
-                }
-                else if (msg.message == WM_LBUTTONDOWN && msg.x > x + 96 && msg.x < 850 &&
-                    msg.y > 600 && msg.y < 670)
-                {
-                    view_goto(PAGE_HELP);
-                }
-                else if (msg.message == WM_LBUTTONDOWN && msg.x > x + 96 && msg.x < 850 &&
-                    msg.y > 700 && msg.y < 770)
-                {
-                    view_goto(PAGE_TEAM);
-                }
-                else if (msg.message == WM_LBUTTONDOWN && msg.x > x + 96 && msg.x < 850 &&
-                    msg.y > 800 && msg.y < 870)
-                {
-                    exitDialogVisible = 1;
-                }
-
+            else if (msg.x > screenW / 2 + 100 && msg.x < screenW / 2 + 300 &&
+                     msg.y > 600 && msg.y < 670) {
+                exitDialogVisible = 0;
             }
-
+            continue;
         }
 
-    }EndBatchDraw();
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 300 && msg.y < 360) {
+            view_goto(PAGE_PLAYER_MODE);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 380 && msg.y < 440) {
+            runtimeData.settingsOrigin = 0;
+            view_goto(PAGE_SETTINGS);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 460 && msg.y < 520) {
+            view_goto(PAGE_HELP);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 540 && msg.y < 600) {
+            view_goto(PAGE_TEAM);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 620 && msg.y < 680) {
+            exitDialogVisible = 1;
+            return;
+        }
+    }
 }
