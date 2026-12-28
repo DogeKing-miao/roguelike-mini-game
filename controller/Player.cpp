@@ -22,9 +22,44 @@ void player_init(struct Player* player, int characterId, int initWeaponId) {
        3. 用 data_get_character(characterId) 取角色表，把 maxHp/moveSpeed/damage 等属性填进去；
        4. 装上 initWeaponId，位置放在场地中央，level=1、alive=1；
        5. nextExp = rules_exp_to_next(1)。 */
-    (void)player;
-    (void)characterId;
-    (void)initWeaponId;
+    const struct CharacterDef* character;
+
+    if (player == NULL) {
+        return;
+    }
+
+    memset(player, 0, sizeof(*player));
+    for (int i = 0; i < MAX_WEAPON_SLOTS; i++) {
+        player->weapons[i].weaponId = -1;
+    }
+
+    character = data_get_character(characterId);
+    if (character == NULL) {
+        return;
+    }
+
+    player->x = (FIELD_LEFT + FIELD_RIGHT) / 2.0f;
+    player->y = (FIELD_TOP + FIELD_BOTTOM) / 2.0f;
+    player->radius = 16.0f;
+    player->moveSpeed = (float)character->moveSpeed;
+    player->facing = 0;
+    player->maxHp = character->maxHp;
+    player->hp = player->maxHp;
+    player->alive = 1;
+    player->damage = character->damage;
+    player->attackSpeedPercent = character->attackSpeedPercent;
+    player->critRate = character->critRate;
+    player->critDamage = character->critDamage;
+    player->hpRegen = character->hpRegen;
+    player->level = 1;
+    player->exp = 0;
+    player->nextExp = rules_exp_to_next(player->level);
+    player->gold = START_GOLD;
+
+    player->weapons[0].weaponId = initWeaponId;
+    player->weapons[0].level = 1;
+    player->weapons[0].cooldownMs = 0;
+    player->weaponCount = 1;
 }
 
 /* 作用：每帧更新玩家状态：无敌倒计时、回血 */
@@ -32,9 +67,33 @@ void player_init(struct Player* player, int characterId, int initWeaponId) {
    要用的函数/取数接口：player_heal（回血时）
 */
 void player_update(struct GameState* state, int dlt) {
-    /* TODO: 无敌时间减少（不小于 0）；hpRegen 累计满 1000ms 回 1 点血 */
-    (void)state;
-    (void)dlt;
+    struct Player* player;
+
+    if (state == NULL || dlt <= 0 || !state->player.alive) {
+        return;
+    }
+
+    player = &state->player;
+
+    player->invincibleMs -= dlt;
+    if (player->invincibleMs < 0) {
+        player->invincibleMs = 0;
+    }
+
+    if (player->hpRegen <= 0 || player->hp >= player->maxHp) {
+        player->regenTimerMs = 0;
+        return;
+    }
+
+    player->regenTimerMs += dlt;
+    while (player->regenTimerMs >= 1000) {
+        player->regenTimerMs -= 1000;
+        player_heal(player, player->hpRegen);
+        if (player->hp >= player->maxHp) {
+            player->regenTimerMs = 0;
+            break;
+        }
+    }
 }
 
 /* 作用：按方向移动玩家并限制在场地里 */
@@ -43,11 +102,32 @@ void player_update(struct GameState* state, int dlt) {
    用到的宏/枚举：FIELD_LEFT / FIELD_RIGHT / FIELD_TOP / FIELD_BOTTOM（经 rules_clamp_to_field 使用）
 */
 void player_move(struct GameState* state, int dirX, int dirY, int dlt) {
-    /* TODO: rules_move_dir 算方向 → 位移 = 方向 × 速度 × dlt/1000 → rules_clamp_to_field 限制边界 */
-    (void)state;
-    (void)dirX;
-    (void)dirY;
-    (void)dlt;
+    struct Player* player;
+    float unitX = 0.0f;
+    float unitY = 0.0f;
+
+    if (state == NULL || dlt <= 0 || !state->player.alive) {
+        return;
+    }
+
+    player = &state->player;
+    if (!rules_move_dir(dirX, dirY, &unitX, &unitY)) {
+        return;
+    }
+
+    player->x += unitX * player->moveSpeed * ((float)dlt / 1000.0f);
+    player->y += unitY * player->moveSpeed * ((float)dlt / 1000.0f);
+    rules_clamp_to_field(&player->x, &player->y, player->radius);
+
+    if (dirY < 0) {
+        player->facing = 0;
+    } else if (dirY > 0) {
+        player->facing = 1;
+    } else if (dirX < 0) {
+        player->facing = 2;
+    } else if (dirX > 0) {
+        player->facing = 3;
+    }
 }
 
 /* 作用：玩家挨打：无敌时间内不掉血，否则扣血、给无敌时间、记受击，血没了就失败 */
@@ -56,18 +136,40 @@ void player_move(struct GameState* state, int dirX, int dirY, int dlt) {
    用到的宏/枚举：INVINCIBLE_MS、PHASE_DEFEAT
 */
 void player_take_damage(struct GameState* state, int damage) {
-    /* TODO: invincibleMs > 0 就返回；否则扣血、设无敌时间、hitCount++；hp≤0 时 alive=0、phase=PHASE_DEFEAT */
-    (void)state;
-    (void)damage;
+    struct Player* player;
+
+    if (state == NULL || damage <= 0 || !state->player.alive) {
+        return;
+    }
+
+    player = &state->player;
+    if (player->invincibleMs > 0) {
+        return;
+    }
+
+    player->hp -= damage;
+    player->invincibleMs = INVINCIBLE_MS;
+    player->hitCount++;
+
+    if (player->hp <= 0) {
+        player->hp = 0;
+        player->alive = 0;
+        state->phase = PHASE_DEFEAT;
+    }
 }
 
 /* 作用：给玩家回血，不超过上限 */
 /* 用到的参数/数据：参数 player、amount；读取 player->hp、maxHp、alive
 */
 void player_heal(struct Player* player, int amount) {
-    /* TODO: 活着且 amount>0 时，hp = min(maxHp, hp + amount) */
-    (void)player;
-    (void)amount;
+    if (player == NULL || !player->alive || amount <= 0) {
+        return;
+    }
+
+    player->hp += amount;
+    if (player->hp > player->maxHp) {
+        player->hp = player->maxHp;
+    }
 }
 
 /* 作用：给玩家加金币 */
