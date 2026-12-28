@@ -22,5 +22,5 @@ void game_runtime_init(void) {
 /* 用到的参数/数据：无参数；写 runtimeData.isExit = 1
 */
 void game_runtime_request_exit(void) {
-    
+    runtimeData.isExit = 1;
 }
