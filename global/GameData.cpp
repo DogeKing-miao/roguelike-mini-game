@@ -8,9 +8,9 @@ static struct CharacterDef g_characters[MAX_CHARACTERS];
 static int g_characterCount = 0;
 
 static void initCharacters(void) {
-	g_characters[0] = { 0, "探险者", 100, 5, 100, 10, 10, 150, 1, 0, "均衡，易上手" };
-	g_characters[1] = { 1, "重甲骑士", 160, 3, 90, 14, 5, 130, 2, 1, "生命高，回血快" };
-	g_characters[2] = { 2, "吟游诗人", 70, 7, 130, 7, 25, 200, 0, 2, "高爆高速，容错低" };
+	g_characters[0] = { 0, "探险者", 100, 200, 100, 10, 10, 150, 1, 0, "均衡，易上手" };
+	g_characters[1] = { 1, "重甲骑士", 160, 120, 90, 14, 5, 130, 2, 1, "生命高，回血快" };
+	g_characters[2] = { 2, "吟游诗人", 70, 280, 130, 7, 25, 200, 0, 2, "高爆高速，容错低" };
 	g_characterCount = 3;
 }
 
@@ -28,9 +28,9 @@ static struct EnemyDef g_enemies[MAX_ENEMIES_DEF];
 static int g_enemyCount = 0;
 
 static void initEnemies(void) {
-	g_enemies[0] = { 0, "小怪", ENEMY_KIND_MELEE, 30, 5, 2.0f, 15.0f, 10, 5, 0, "最简单的小怪" };
-	g_enemies[1] = { 1, "弓箭手", ENEMY_KIND_RANGED, 20, 4, 1.5f, 15.0f, 12, 6, 0, "远程攻击的小怪" };
-	g_enemies[2] = { 2, "Boss", ENEMY_KIND_BOSS, 200, 20, 1.0f, 30.0f, 100, 50, 1, "最终 Boss，血厚攻高" };
+	g_enemies[0] = { 0, "小怪", ENEMY_KIND_MELEE, 30, 5, 80.0f, 15.0f, 10, 5, 0, "最简单的小怪" };
+	g_enemies[1] = { 1, "弓箭手", ENEMY_KIND_RANGED, 20, 4, 60.0f, 15.0f, 12, 6, 0, "远程攻击的小怪" };
+	g_enemies[2] = { 2, "Boss", ENEMY_KIND_BOSS, 200, 20, 40.0f, 30.0f, 100, 50, 1, "最终 Boss，血厚攻高" };
 	g_enemyCount = 3;
 }
 
