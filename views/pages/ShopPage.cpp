@@ -11,7 +11,22 @@
 #include "../../controller/GameFlow.h"
 #include "../../controller/Rules.h"
 
- /* 作用：刚进入本页时调用一次，把分类页签恢复成默认（0 武器） */
+static void utf8_to_wide(const char* src, wchar_t* dst, int dstSize) {
+    if (dst == NULL || dstSize <= 0) {
+        return;
+    }
+    dst[0] = 0;
+    if (src == NULL) {
+        return;
+    }
+    if (MultiByteToWideChar(CP_UTF8, 0, src, -1, dst, dstSize) == 0) {
+        dst[0] = 0;
+    }
+    dst[dstSize - 1] = 0;
+}
+
+
+/* 作用：刚进入本页时调用一次，把分类页签恢复成默认（0 武器） */
 void shop_page_enter(void) {
     /* TODO: 把 runtimeData.game.shop.categoryTab 重置为 0（默认显示武器分类） */
     runtimeData.game.shop.categoryTab = 0;
@@ -44,6 +59,9 @@ void shop_page_draw(int dlt) {
     int screenH = WINDOW_HEIGHT;
     int tabX[4], tabY[4];
     wchar_t buf[64];
+    wchar_t weaponName[MAX_NAME_LEN * 2];
+    wchar_t itemName[MAX_NAME_LEN * 2];
+    wchar_t itemDesc[MAX_TEXT_LEN * 2];
     int cardBtnX[8], cardBtnY[8], cardIdx[8];
     int upBtnX[6], upBtnY[6], upSlot[6];
     int bottomX, bottomY;
@@ -101,9 +119,11 @@ void shop_page_draw(int dlt) {
             rectangle(rowX0, rowY, rowX0 + 900, rowY + 70);
 
             settextcolor(0x14283C);
+
             settextstyle(22, 0, _T("微软雅黑"));
             if (w != NULL) {
-                outtextxy(rowX0 + 16, rowY + 8, (wchar_t)w->name);
+                utf8_to_wide(w->name, weaponName, MAX_NAME_LEN * 2);
+                outtextxy(rowX0 + 16, rowY + 8, weaponName);
             }
             else {
                 swprintf_s(buf, 64, L"武器 #%d", wid);
@@ -165,6 +185,7 @@ void shop_page_draw(int dlt) {
             const struct ShopItemDef* item = NULL;
             item = data_get_shop_item(j);
 
+
             if (item == NULL) continue;
             if (item->category != runtimeData.game.shop.categoryTab) continue;
 
@@ -177,12 +198,14 @@ void shop_page_draw(int dlt) {
 
             settextcolor(0x14283C);
             settextstyle(22, 0, _T("微软雅黑"));
-            outtextxy(cardX + 16, cardY + 12, (wchar_t)item->name);
+            utf8_to_wide(item->name, itemName, MAX_NAME_LEN * 2);
+            outtextxy(cardX + 16, cardY + 12, itemName);
 
             settextstyle(16, 0, _T("微软雅黑"));
-            outtextxy(cardX + 16, cardY + 44, (wchar_t)item->desc);
+            utf8_to_wide(item->desc, itemDesc, MAX_TEXT_LEN * 2);
+            outtextxy(cardX + 16, cardY + 44, itemDesc);
 
-            swprintf_s(buf, 64, L"%d 金币", (wchar_t)item->price);
+            swprintf_s(buf, 64, L"%d 金币", item->price);
             settextcolor(0x1E8CC8);
             settextstyle(18, 0, _T("微软雅黑"));
             outtextxy(cardX + 16, cardY + 100, buf);

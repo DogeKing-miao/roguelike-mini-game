@@ -11,66 +11,66 @@
 #include "../global/GameData.h"
 #include "../global/GameRunTimeData.h"
 
-/**
- * 作用：初始化指定关卡的战斗状态
- * 参数：level 关卡编号
- */
-static void flow_begin_level(int level,int isneedSave) 
+ /**
+  * 作用：初始化指定关卡的战斗状态
+  * 参数：level 关卡编号
+  */
+static void flow_begin_level(int level, int isneedSave)
 {
-   //获取当前游戏状态的地址
-   struct GameState* state = &runtimeData.game;
+    //获取当前游戏状态的地址
+    struct GameState* state = &runtimeData.game;
 
-   //根据关卡编号获取关卡配置
-   const struct LevelDef* levelDef = data_get_level(level);
-   if(levelDef == NULL)
-   {
-       return; // 关卡配置为空，直接返回
-   }
-   state->level = level;
+    //根据关卡编号获取关卡配置
+    const struct LevelDef* levelDef = data_get_level(level);
+    if (levelDef == NULL)
+    {
+        return; // 关卡配置为空，直接返回
+    }
+    state->level = level;
 
-   //根据关卡配置初始化关卡相关数据
-   state->levelRemainMs = levelDef->durationMs;
+    //根据关卡配置初始化关卡相关数据
+    state->levelRemainMs = levelDef->durationMs;
 
-   //设置是否为boss关卡
-   state->isBossLevel = levelDef->isBoss;
+    //设置是否为boss关卡
+    state->isBossLevel = levelDef->isBoss;
 
-   //清空场上的敌人
-   enemy_clear_all(state);
+    //清空场上的敌人
+    enemy_clear_all(state);
 
-   //清空场上的子弹
-   bullet_clear_all(state);
+    //清空场上的子弹
+    bullet_clear_all(state);
 
-   //重置关卡相关计时器
-   state->spawnTimerMs = 0;
-   state->wavesSpawned = 0;
-   state->levelKillCount = 0;
-   state->levelExpGained = 0;
-   state->isTutorial = 0;
-   state->levelGoldGained = 0;
-   state->finished = 0;
-   state->levelTimeMs = 0;
+    //重置关卡相关计时器
+    state->spawnTimerMs = 0;
+    state->wavesSpawned = 0;
+    state->levelKillCount = 0;
+    state->levelExpGained = 0;
+    state->isTutorial = 0;
+    state->levelGoldGained = 0;
+    state->finished = 0;
+    state->levelTimeMs = 0;
 
-   //是否需要保存本关卡进度
-   if(isneedSave == 1)
-   {
-      //从第二关开始进入新关卡回血？
-      if(level > 1)
-      {
-          //计算应该恢复的血量
-          int healAmount = rules_heal_amount(state->player.maxHp, LEVEL_START_HEAL_PERCENT);
+    //是否需要保存本关卡进度
+    if (isneedSave == 1)
+    {
+        //从第二关开始进入新关卡回血？
+        if (level > 1)
+        {
+            //计算应该恢复的血量
+            int healAmount = rules_heal_amount(state->player.maxHp, LEVEL_START_HEAL_PERCENT);
 
-          //给玩家回血
-          player_heal(&state->player, healAmount);
+            //给玩家回血
+            player_heal(&state->player, healAmount);
 
-      }
-      //保存状态
-      game_state_save_level_start(state);
-   }
+        }
+        //保存状态
+        game_state_save_level_start(state);
+    }
 
-   //生成本关卡第一波敌人
-   enemy_spawn_batch(state);
+    //生成本关卡第一波敌人
+    enemy_spawn_batch(state);
 
-   state->phase = PHASE_BATTLE;
+    state->phase = PHASE_BATTLE;
 }
 /* 作用：开始新一局：清空旧数据，初始化玩家，记下新老玩家选择，进入开场剧情 */
 /* 用到的参数/数据：参数 characterId、wantTutorial；数据 runtimeData.game
@@ -90,9 +90,9 @@ void flow_start_new_game(int characterId, int wantTutorial) {
     const struct CharacterDef* character = data_get_character(characterId);
 
     //判断是否为空指针
-    if(character == NULL)
+    if (character == NULL)
     {
-      return; // 角色配置为空，直接返回
+        return; // 角色配置为空，直接返回
     }
 
     //初始化本局游戏数据
@@ -109,7 +109,7 @@ void flow_start_new_game(int characterId, int wantTutorial) {
     //！！！本轮不走剧情和教程直接进入第一关，后续再考虑相关内容！！！
 
    //初始化第一关
-   flow_begin_level(1, 1);
+    flow_begin_level(1, 1);
 
     //占位 不想删
     (void)characterId;
@@ -179,11 +179,13 @@ void flow_update(int dlt) {
     if (state->player.hp <= 0) {
         state->finished = 1;
         state->phase = PHASE_DEFEAT;
-    } else if (rules_level_pass(state)) {
+    }
+    else if (rules_level_pass(state)) {
         if (game_state_has_next_level(state)) {
             // 还有下一关，先进入本关结算
             state->phase = PHASE_LEVEL_RESULT;
-        } else {
+        }
+        else {
             // 通过最后一关，整局游戏胜利
             state->finished = 1;
             state->phase = PHASE_VICTORY;
@@ -273,8 +275,8 @@ void flow_pause(void) {
 */
 void flow_resume(void) {
     /* TODO: 当前是 PHASE_PAUSE 时，把 phase 恢复成 pausedFromPhase */
-    if (runtimeData.game.phase == PHASE_PAUSE){
-       runtimeData.game.phase = runtimeData.game.pausedFromPhase;
+    if (runtimeData.game.phase == PHASE_PAUSE) {
+        runtimeData.game.phase = runtimeData.game.pausedFromPhase;
     }
 }
 
@@ -286,23 +288,23 @@ void flow_resume(void) {
 void flow_restart_level(void) {
     /* TODO: 调用 game_state_restore_level_start、enemy_clear_all、bullet_clear_all，
        把 phase 恢复到 pausedFromPhase，并重置本关计时/刷怪状态 */
-   
-   //获取当前游戏状态的地址
-   struct GameState* state = &runtimeData.game;
 
-   //根据当前关卡编号获取关卡配置
-   const struct LevelDef* levelDef = data_get_level(state->level);
+       //获取当前游戏状态的地址
+    struct GameState* state = &runtimeData.game;
 
-   //很没必要的空指针的处理，因为接口允许返回空指针
-   if(levelDef == NULL)return;
-   
-   //恢复本关开始时的存档
-   game_state_restore_level_start(state);
-   
-   //重新初始化当前关卡
-   flow_begin_level(state->level, 0);
-   //TODO: 重新生成第一波敌人，待确认波次计数的负责方
-   //TODO: 待确认重开本关时商店购买状态是否需要回滚
+    //根据当前关卡编号获取关卡配置
+    const struct LevelDef* levelDef = data_get_level(state->level);
+
+    //很没必要的空指针的处理，因为接口允许返回空指针
+    if (levelDef == NULL)return;
+
+    //恢复本关开始时的存档
+    game_state_restore_level_start(state);
+
+    //重新初始化当前关卡
+    flow_begin_level(state->level, 0);
+    //TODO: 重新生成第一波敌人，待确认波次计数的负责方
+    //TODO: 待确认重开本关时商店购买状态是否需要回滚
 }
 
 /* 作用：放弃本局：标记本局结束并回到空闲阶段 */
@@ -324,13 +326,14 @@ void flow_abandon_game(void) {
 void flow_confirm_level_result(void) {
     /* TODO: 根据是否还有下一关决定后续 phase/页面，并重置本关临时统计 */
     struct GameState* state = &runtimeData.game;
-    if(state->pendingUpgrades > 0) 
+    if (state->pendingUpgrades > 0)
     {
         //标记本次强化来自关卡结算
         state->upgrade.fromLevelEnd = 1;
         //游戏阶段切换到强化阶段
         state->phase = PHASE_UPGRADE;
-    } else {
+    }
+    else {
         //标记本次进入商店来自关卡结算
         state->shop.fromLevelEnd = 1;
         //游戏阶段切换到商店阶段
@@ -361,7 +364,7 @@ void flow_select_upgrade(int cardIndex) {
     if (cardId < 0 || cardId >= cardCount) {
         return;
     }
-   const struct UpgradeCardDef* card = data_get_upgrade(cardId);
+    const struct UpgradeCardDef* card = data_get_upgrade(cardId);
     if (card == NULL) {
         return;
     }
@@ -371,7 +374,7 @@ void flow_select_upgrade(int cardIndex) {
     player_apply_upgrade(&state->player, card->effect, card->value);
     state->pendingUpgrades--;
 
-   
+
     if (state->pendingUpgrades > 0) {
         for (int k = 0; k < UPGRADE_CARD_COUNT;k++) {
             state->upgrade.cardIds[k] = -1;
@@ -387,7 +390,7 @@ void flow_select_upgrade(int cardIndex) {
                 if (nextCard == NULL || nextCard->weight <= 0) {
                     continue;
                 }
-               
+
                 int alreadyChosen = 0;
                 for (int j = 0; j < k; j++) {
                     if (state->upgrade.cardIds[j] == i) {
@@ -411,10 +414,10 @@ void flow_select_upgrade(int cardIndex) {
         return;
     }
 
-   
+
     state->upgrade.fromLevelEnd = 0;
     if (fromLevelEnd) {
-       
+
         if (!game_state_has_next_level(state)) {
             state->phase = PHASE_VICTORY;
             return;
@@ -423,8 +426,9 @@ void flow_select_upgrade(int cardIndex) {
         state->shop.returnPhase = PHASE_LEVEL_RESULT;
         state->shop.categoryTab = 0;
         state->phase = PHASE_SHOP;
-    } else {
-        
+    }
+    else {
+
         state->phase = state->isTutorial ? PHASE_TUTORIAL : PHASE_BATTLE;
     }
 }
@@ -437,7 +441,10 @@ void flow_select_upgrade(int cardIndex) {
 
 void flow_open_shop(void) {
     /* TODO: 记下 returnPhase 和 fromLevelEnd，设 categoryTab=0，把 phase 切到 PHASE_SHOP */
-    struct GameState *state= &runtimeData.game;
+    struct GameState* state = &runtimeData.game;
+    for (int i = 0; i < SHOP_ITEM_COUNT; i++) {
+        state->shop.sold[i] = 0;
+    }
     state->shop.returnPhase = state->phase;
     state->shop.fromLevelEnd = (state->phase == PHASE_LEVEL_RESULT);
     state->shop.categoryTab = 0;
@@ -488,10 +495,10 @@ void flow_shop_buy(int itemId) {
         if (player->weaponCount >= MAX_WEAPON_SLOTS)
             return;
     }
-    player->gold - +item->price;
+    player->gold -= item->price;
     int provide = 1;
-    switch (item->category){
-        case SHOP_CAT_WEAPON: {
+    switch (item->category) {
+    case SHOP_CAT_WEAPON: {
         int weaponlevel;
         if (item->value > 0)
             weaponlevel = item->value;
@@ -500,18 +507,18 @@ void flow_shop_buy(int itemId) {
         provide = player_add_weapon(player, item->weaponId, weaponlevel);
         break;
     }
-        case SHOP_CAT_POTION: {
-            int heal = rules_heal_amount(player->maxHp, item->value);
-            player_heal(player, heal);
-            break;
-        }
-        case SHOP_CAT_BOOST:
-            player_apply_upgrade(player, item->effect, item->value);
-            break;
-        default:
-            provide = 0;
-            break;
-}
+    case SHOP_CAT_POTION: {
+        int heal = rules_heal_amount(player->maxHp, item->value);
+        player_heal(player, heal);
+        break;
+    }
+    case SHOP_CAT_BOOST:
+        player_apply_upgrade(player, item->effect, item->value);
+        break;
+    default:
+        provide = 0;
+        break;
+    }
     if (!provide) {
         player->gold += item->price;
         return;
@@ -531,7 +538,7 @@ void flow_shop_upgrade_weapon(int weaponSlot) {
     struct Player* player = &state->player;
     struct WeaponSlot* slot;
     slot = &player->weapons[weaponSlot];
-    if (slot->weaponId = -1)
+    if (slot->weaponId == -1)
         return;
     if (slot->level >= WEAPON_MAX_LEVEL)
         return;
@@ -553,17 +560,18 @@ void flow_shop_upgrade_weapon(int weaponSlot) {
 */
 void flow_enter_next_level(void) {
     /* TODO: 关卡号加 1，关闭 fromLevelEnd，按新关卡初始化敌人/子弹/倒计时并切到对应阶段 */
-    
+
     //获取游戏状态
     struct GameState* state = &runtimeData.game;
-        
+
     //计算下一关的编号
     int nextLevel = state->level + 1;
 
     //初始化下一关
     flow_begin_level(nextLevel, 1);
+    state->phase = PHASE_BATTLE;
 
     //进入下一关之后关闭商店结算标记
-    if(state->level == nextLevel)
-        state->shop.fromLevelEnd = 0; 
+    if (state->level == nextLevel)
+        state->shop.fromLevelEnd = 0;
 }
