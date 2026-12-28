@@ -13,9 +13,10 @@
 
 #define ENEMY_ATTACK_COOLDOWN_MS 800        /* 近战 / Boss 贴身攻击间隔（毫秒） */
 #define ENEMY_RANGED_COOLDOWN_MS 1500       /* 远程敌人开枪间隔（毫秒） */
+#define ENEMY_RANGED_STOP_DISTANCE 250.0f   /* 远程敌人射击距离（像素） */
 #define ENEMY_BULLET_SPEED 260.0f           /* 敌人子弹速度（像素/秒） */
 #define ENEMY_BULLET_RADIUS 6               /* 敌人子弹碰撞半径（像素） */
-#define ENEMY_SPAWN_MIN_DISTANCE 150.0f     /* 刷怪点至少离玩家这么远（像素） */
+#define ENEMY_SPAWN_MIN_DISTANCE 150.0f     /* 最小刷怪点距离（像素） */
 
  //这里放一个我的函数，方便在战斗模块里挑敌人类型。只在内部使用。
  /*
@@ -234,18 +235,30 @@ void enemy_update_all(struct GameState* state, int dlt) {
         float dy = state->player.y - enemy->y;
         float distSq = rules_distance_sq(enemy->x, enemy->y, state->player.x, state->player.y);
 
-        /* 玩家在敌人的哪一边：-1 / 0 / 1 ，配合函数rules_move_dir得到敌人下一帧路径*/
+        /* 玩家与敌人的相对方向：-1 / 0 / 1 ，配合函数rules_move_dir得到敌人下一帧路径*/
         int dirX = (dx > 0.5f) - (dx < -0.5f);
         int dirY = (dy > 0.5f) - (dy < -0.5f);
 
         if (enemy->kind == ENEMY_KIND_RANGED) {
             /* 远程敌人原地不动，冷却好了就朝玩家开枪 */
+            if (distSq > ENEMY_RANGED_STOP_DISTANCE * ENEMY_RANGED_STOP_DISTANCE) {
+                float ux = 0.0f;
+                float uy = 0.0f;
+                if (rules_move_dir(dirX, dirY, &ux, &uy)) {
+                    enemy->x += ux * enemy->moveSpeed * dt;
+                    enemy->y += uy * enemy->moveSpeed * dt;
+                    rules_clamp_to_field(&enemy->x, &enemy->y, enemy->radius);
+                }
+                continue;
+            }
+
             if (enemy->attackCooldownMs <= 0) {
                 if (bullet_spawn(state, 1, enemy->x, enemy->y, dx, dy,
                     ENEMY_BULLET_SPEED, enemy->atk, ENEMY_BULLET_RADIUS) >= 0) {
                     enemy->attackCooldownMs = ENEMY_RANGED_COOLDOWN_MS;
                 }
             }
+            continue;
             continue;
         }
 
