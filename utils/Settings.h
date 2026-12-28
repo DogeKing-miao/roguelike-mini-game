@@ -16,7 +16,7 @@ struct SettingsData {
 };
 
 /*
-    负责人：
+    负责人：tutu
     作用：把所有设置恢复成默认值（音乐开、音量 50，音效开、音量 50）。
     怎么用：设置页点“重置默认”时调用，读不到配置文件时也用它。
     参数：settings - 要改的设置数据。
@@ -25,7 +25,7 @@ struct SettingsData {
 void settings_reset_default(struct SettingsData* settings);
 
 /*
-    负责人：
+    负责人：tutu
     作用：从 settings.cfg 读设置。
     怎么用：进设置页时调用；文件不存在或内容不对，就自动用默认值。
     参数：settings - 用来接读出来的设置。
@@ -34,7 +34,7 @@ void settings_reset_default(struct SettingsData* settings);
 int settings_load(struct SettingsData* settings);
 
 /*
-    负责人：
+    负责人：tutu
     作用：把设置写进 settings.cfg。
     怎么用：改完设置或离开设置页时调用；只存设置，不存游戏进度。
     参数：settings - 要保存的设置。

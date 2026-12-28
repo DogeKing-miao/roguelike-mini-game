@@ -38,10 +38,18 @@ static struct LevelDef g_levels[MAX_LEVELS];
 static int g_levelCount = 0;
 
 static void initLevels(void) {
-	g_levels[0] = { 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT, { 0 }, 1, 0 };
-	g_levels[1] = { 1, 0, 30000, 5000, 3, { 0, 1 }, 2, 5 };
-	g_levels[2] = { 2, 1, 0, 0, 1, { 2 }, 1, 0 };
-	g_levelCount = 3;
+	g_levels[0] = { 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT, 0, 1,{ 0 } };
+	g_levels[1] = { 1, 0, 25000, 3500, 2, 5, 2,{ 0, 1 } };
+	g_levels[2] = { 2, 0, 30000, 3000, 3, 5, 2,{ 0, 1 } };
+	g_levels[3] = { 3, 0, 35000, 2500, 4, 7, 2,{ 0, 1 } };
+	g_levels[4] = { 4, 1, 25000, 0, 1, 1, 1,{ 2 } };
+	g_levels[5] = { 5, 0, 40000, 2200, 3, 7, 2,{ 0, 1 } };
+	g_levels[6] = { 6, 0, 45000, 2200, 3, 8, 2,{ 0, 1 } };
+	g_levels[7] = { 7, 0, 50000, 2000, 4, 8, 2,{ 0, 1 } };
+	g_levels[9] = { 9, 1, 60000, 1800, 1, 7, 3,{ 0, 1, 2 } };
+	g_levels[10] = { 10, 1, 6000, 1800, 2, 5, 1,{ 2 } };
+
+	g_levelCount = 11;
 }
 
 static struct UpgradeCardDef g_upgrades[MAX_UPGRADES];
@@ -70,7 +78,15 @@ static int g_shopCount = 0;
 static void initShopItems(void) {
 	g_shopItems[0] = { 0, "生命药水", 1, 15, UPGRADE_MAX_HP, 20, -1, "恢复生命上限" };
 	g_shopItems[1] = { 1, "强化剂", 2, 25, UPGRADE_ATTACK, 5, -1, "提升攻击力" };
-	g_shopCount = 2;
+	g_shopItems[2] = { 2, "臻品强化剂", 2, 60, UPGRADE_ATTACK, 15, -1, "大幅提升攻击力" };
+	g_shopItems[3] = { 3, "幽牙短刃", 0, 80, UPGRADE_ATTACK, 8, 0, "幽光短刃，攻速快" };
+	g_shopItems[4] = { 4, "赤骨长矛", 0, 120, UPGRADE_ATTACK, 14, 1, "长柄骨矛，攻击距离更远" };
+	g_shopItems[5] = { 5, "暗影斩刀", 0, 180, UPGRADE_ATTACK, 22, 2, "暗影之力，伤害凌厉" };
+	g_shopItems[6] = { 6, "荒古妖斧", 0, 280, UPGRADE_ATTACK, 35, 3, "妖斧，重击造成高额伤害" };
+	g_shopItems[7] = { 7, "影幽矢", 0, 220, UPGRADE_ATTACK, 16, 4, "远程暗影箭矢，适合高速高暴击" };
+
+	g_shopCount = 8;
+
 }
 
 static struct TutorialStepDef g_tutorialSteps[MAX_TUTORIAL_STEPS];
