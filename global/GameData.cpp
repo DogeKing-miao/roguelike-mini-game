@@ -39,18 +39,28 @@ static void initEnemies(void) {
 	g_enemyCount = 3;
 }
 
+struct bossdash dashState;//该结构公开给Battle.cpp使用，记录Boss冲撞的状态
+static void initbossdash(void) {
+	dashState.dashSpeed = BOSS_DASH_SPEED;
+	dashState.dashDurationMs = 0;
+	dashState.cooldownMs = BOSS_DASH_COOLDOWN_MS;
+	dashState.isDashing = 0;
+	dashState.exdamage = BOSS_DASH_DAMAGE;
+}
+
+static struct LevelDef g_levels[MAX_LEVELS];
 static struct LevelDef g_levels[MAX_LEVELS] = {
-	{ 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT,{ 0 }, 1, 0 },
-	{ 1, 0, 25000, 3500, 2,{ 0, 1 }, 2, 5 },
-	{ 2, 0, 30000, 3000, 3,{ 0, 1 }, 2, 5 },
-	{ 3, 0, 35000, 2500, 4,{ 0, 1 }, 2, 7 },
-	{ 4, 1, 25000, 2500, 1,{ 2 }, 1, 1 },
-	{ 5, 0, 40000, 2200, 3,{ 0, 1 }, 2, 7 },
-	{ 6, 0, 45000, 2200, 3,{ 0, 1 }, 2, 8 },
-	{ 7, 0, 50000, 2000, 4,{ 0, 1 }, 2, 8 },
-	{ 8, 0, 55000, 1800, 4,{ 0, 1 }, 2, 9 },
-	{ 9, 1, 60000, 1800, 1,{ 0, 1, 2 }, 3, 7 },
-	{ 10, 1, 6000, 1800, 2,{ 2 }, 1, 5 }
+	{ 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT, { 0 }, 1, 0 },
+	{ 1, 0, 25000, 3500, 2, { 0, 1 }, 2, 5 },
+	{ 2, 0, 30000, 3000, 3, { 0, 1 }, 2, 5 },
+	{ 3, 0, 35000, 2500, 4, { 0, 1 }, 2, 7 },
+	{ 4, 1, 25000, 2500, 1, { 2 }, 1, 1 },
+	{ 5, 0, 40000, 2200, 3, { 0, 1 }, 2, 7 },
+	{ 6, 0, 45000, 2200, 3, { 0, 1 }, 2, 8 },
+	{ 7, 0, 50000, 2000, 4, { 0, 1 }, 2, 8 },
+	{ 8, 0, 55000, 1800, 4, { 0, 1 }, 2, 9 },
+	{ 9, 1, 60000, 1800, 1, { 0, 1, 2 }, 3, 7 },
+	{ 10, 1, 6000, 1800, 2, { 2 }, 1, 5 }
 };
 static int g_levelCount = 0;
 
@@ -146,6 +156,7 @@ int data_init(void) {
 	initStoryLines();
 	initShopItems();
 	initTeamMembers();
+	initbossdash();
 	return 1;
 }
 
@@ -192,6 +203,10 @@ const struct EnemyDef* data_get_enemy(int id) {
 		}
 	}
 	return 0;
+}
+/*zuo用：查找boss冲刺的状态*/
+struct bossdash* data_get_boss_dash_state(void) {
+	return &dashState;
 }
 
 /* 作用：按关卡编号找关卡配置 */

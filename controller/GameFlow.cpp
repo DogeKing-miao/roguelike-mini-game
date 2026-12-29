@@ -160,44 +160,44 @@ static void flow_update_tutorial(int dlt)
     tutorial->stepTimerMs += dlt;
     switch (tutorial->step)
     {
-    case TUTORIAL_STEP_MOVE:
-        // 玩家移动过一次后，提示武器会自动攻击
-        if (tutorial->moveDone)
-        {
-            tutorial->step = TUTORIAL_STEP_ATTACK;
-            tutorial->stepTimerMs = 0;
-        }
-        break;
-
-    case TUTORIAL_STEP_ATTACK:
-        // 第一只小怪死亡后，提示击杀奖励
-        if (state->levelKillCount >= 1)
-        {
-            tutorial->step = TUTORIAL_STEP_REWARD;
-            tutorial->stepTimerMs = 0;
-        }
-        break;
-
-    case TUTORIAL_STEP_REWARD:
-        // 教程只刷一波，击杀全部小怪后结束教学
-        if (state->levelKillCount >= TUTORIAL_ENEMY_COUNT)
-        {
-            tutorial->step = TUTORIAL_STEP_CLEAR;
-            tutorial->stepTimerMs = 0;
-        }
-        break;
-
-    case TUTORIAL_STEP_CLEAR:
-        // 保留教程完成提示1.5秒，暂停时不累计时间
-        if (tutorial->stepTimerMs < 1500)
-        {
+        case TUTORIAL_STEP_MOVE:
+            // 玩家移动过一次后，提示武器会自动攻击
+            if (tutorial->moveDone)
+            {
+                tutorial->step = TUTORIAL_STEP_ATTACK;
+                tutorial->stepTimerMs = 0;
+            }
             break;
-        }
 
-        // 复用关卡初始化，清场、保存第一关快照并生成首波敌人
-        // 自然完成和主动跳过共用同一套收尾逻辑
-        flow_tutorial_skip();
-        break;
+        case TUTORIAL_STEP_ATTACK:
+            // 第一只小怪死亡后，提示击杀奖励
+            if (state->levelKillCount >= 1)
+            {
+                tutorial->step = TUTORIAL_STEP_REWARD;
+                tutorial->stepTimerMs = 0;
+            }
+            break;
+
+        case TUTORIAL_STEP_REWARD:
+            // 教程只刷一波，击杀全部小怪后结束教学
+            if (state->levelKillCount >= TUTORIAL_ENEMY_COUNT)
+            {
+                tutorial->step = TUTORIAL_STEP_CLEAR;
+                tutorial->stepTimerMs = 0;
+            }
+            break;
+
+        case TUTORIAL_STEP_CLEAR:
+            // 保留教程完成提示1.5秒，暂停时不累计时间
+            if (tutorial->stepTimerMs < 1500)
+            {
+                break;
+            }
+
+            // 复用关卡初始化，清场、保存第一关快照并生成首波敌人
+            // 自然完成和主动跳过共用同一套收尾逻辑
+            flow_tutorial_skip();
+            break;
     }
 }
 
