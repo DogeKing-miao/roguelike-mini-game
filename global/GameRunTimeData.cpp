@@ -1,4 +1,4 @@
-/**
+    /**
  * 文件作用：全局共用数据 runtimeData 的定义，以及“启动清零、请求退出”两个小函数。
  */
 
@@ -15,7 +15,6 @@ struct GameRunTimeData runtimeData;
    用到的宏/枚举：PAGE_NONE（View.h）
 */
 void game_runtime_init(void) {
-    memset(&runtimeData, 0, sizeof(runtimeDate));
     memset(&runtimeData, 0, sizeof(runtimeData));
 }
 
