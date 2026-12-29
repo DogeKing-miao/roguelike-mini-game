@@ -16,6 +16,7 @@ struct GameRunTimeData runtimeData;
 */
 void game_runtime_init(void) {
     memset(&runtimeData, 0, sizeof(runtimeDate));
+    memset(&runtimeData, 0, sizeof(runtimeData));
 }
 
 /* 作用：请求退出游戏，只把退出标志设成 1 */
