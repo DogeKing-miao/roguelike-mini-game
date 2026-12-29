@@ -9,7 +9,7 @@
 #define WINDOW_HEIGHT 720       /* 窗口高度（像素） */
 #define HEARTBEAT_MS 16         /* 每帧目标时间 16 毫秒，约每秒 60 帧 */
 #define GAME_WINDOW_TITLE L"肉鸽小游戏"  /* 窗口标题 */
-#define GAME_VERSION L"v1.0"    /* 游戏版本号 */
+#define GAME_VERSION L"v2.0"    /* 游戏版本号 */
 
 /* ---------- 战斗场地边界（像素） ---------- */
 #define FIELD_LEFT 20                           /* 场地左边界 */
@@ -28,7 +28,7 @@
 #define LEVEL_TIME_MIN_MS 30000 /* 普通关倒计时最短 30 秒 */
 #define LEVEL_TIME_MAX_MS 60000 /* 普通关倒计时最长 60 秒 */
 #define UPGRADE_CARD_COUNT 3    /* 每次升级给 3 张卡 */
-#define SHOP_ITEM_COUNT 4       /* 商店商品表当前规划 4 件商品；按分类页签过滤显示，每件限购一次，买完标「已售空」；「升级武器」直接列装备栏 */
+#define SHOP_ITEM_COUNT 8       /* 商店商品表当前规划 8 件商品；按分类页签过滤显示，每件限购一次，买完标「已售空」；「升级武器」直接列装备栏 */
 #define TUTORIAL_ENEMY_COUNT 3  /* 教程关一共只刷 3 只最简单的小怪，打完就结束；教程关不限时 */
 #define WEAPON_MAX_LEVEL 4      /* 武器最高升到 4 级 */
 
