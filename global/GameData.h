@@ -132,7 +132,6 @@ struct TutorialStepDef {
 struct StoryLineDef {
     int storyId;                    /* 剧情编号：0 开场，1 胜利，2 失败 */
     char speaker[MAX_NAME_LEN];     /* 说话人（可以留空） */
-    char text[MAX_TEXT_LEN];        /* 台词内容 */
     char text[MAX_TEXT_LEN * 2];    /* 台词内容 */
 };
 
