@@ -50,6 +50,28 @@ static void flow_begin_level(int level, int isneedSave)
     state->finished = 0;
     state->levelTimeMs = 0;
 
+    //如果当前初始化的是教程关，则重置教程相关状态
+    if (state->isTutorial)
+    {
+        //恢复到移动教学阶段
+        state->tutorial.step = TUTORIAL_STEP_MOVE;
+
+        //重置教程完成标记
+        state->tutorial.done = 0;
+
+        //重置教学步骤计时器
+        state->tutorial.stepTimerMs = 0;
+
+        //重置移动教学完成标记
+        state->tutorial.moveDone = 0;
+
+        //标记本局教程尚未完成
+        state->tutorialDone = 0;
+
+        //保留教程需求
+        state->wantTutorial = 1;
+    }
+
     //是否需要保存本关卡进度
     if (isneedSave == 1)
     {
@@ -173,13 +195,8 @@ static void flow_update_tutorial(int dlt)
             }
 
             // 复用关卡初始化，清场、保存第一关快照并生成首波敌人
-            flow_begin_level(1, 1);
-            if (state->phase == PHASE_BATTLE)
-            {
-                tutorial->done = 1;
-                state->tutorialDone = 1;
-                state->wantTutorial = 0;
-            }
+            // 自然完成和主动跳过共用同一套收尾逻辑
+            flow_tutorial_skip();
             break;
     }
 }
@@ -342,6 +359,26 @@ void flow_story_skip(void) {
 void flow_tutorial_skip(void) {
     /* TODO: 设 tutorial.done=1、tutorialDone=1、wantTutorial=0，清掉子弹；
        设 level=1、isTutorial=0、phase=PHASE_BATTLE，并刷第 1 关敌人 */
+
+    //获取当前游戏状态
+    struct GameState* state = &runtimeData.game;
+
+    //只允许在教程阶段跳过，避免重复点击导致第一关重新初始化
+    if (state->phase != PHASE_TUTORIAL)
+    {
+        return;
+    }
+
+    //初始化正式第一关
+    flow_begin_level(1, 1);
+
+    //确认成功进入第一关后，再更新教程标记
+    if (state->phase == PHASE_BATTLE && state->level == 1)
+    {
+        state->tutorial.done = 1;
+        state->tutorialDone = 1;
+        state->wantTutorial = 0;
+    }
 }
 
 /* 作用：暂停游戏：记下暂停前阶段，把 phase 切到 PHASE_PAUSE */
