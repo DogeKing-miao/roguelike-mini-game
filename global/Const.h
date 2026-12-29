@@ -9,7 +9,7 @@
 #define WINDOW_HEIGHT 720       /* 窗口高度（像素） */
 #define HEARTBEAT_MS 16         /* 每帧目标时间 16 毫秒，约每秒 60 帧 */
 #define GAME_WINDOW_TITLE L"肉鸽小游戏"  /* 窗口标题 */
-#define GAME_VERSION L"v1.0"    /* 游戏版本号 */
+#define GAME_VERSION L"v2.0"    /* 游戏版本号 */
 
 /* ---------- 战斗场地边界（像素） ---------- */
 #define FIELD_LEFT 20                           /* 场地左边界 */

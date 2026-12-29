@@ -80,11 +80,11 @@ static void initShopItems(void) {
 	g_shopItems[0] = { 0, "生命药水", 1, 15, UPGRADE_MAX_HP, 20, -1, "恢复生命上限" };
 	g_shopItems[1] = { 1, "强化剂", 2, 25, UPGRADE_ATTACK, 5, -1, "提升攻击力" };
 	g_shopItems[2] = { 2, "臻品强化剂", 2, 60, UPGRADE_ATTACK, 15, -1, "大幅提升攻击力" };
-	g_shopItems[3] = { 3, "幽牙短刃", 0, 80, UPGRADE_ATTACK, 8, 0, "幽光短刃，攻速快" };
-	g_shopItems[4] = { 4, "赤骨长矛", 0, 120, UPGRADE_ATTACK, 14, 1, "长柄骨矛，攻击距离更远" };
-	g_shopItems[5] = { 5, "暗影斩刀", 0, 180, UPGRADE_ATTACK, 22, 2, "暗影之力，伤害凌厉" };
-	g_shopItems[6] = { 6, "荒古妖斧", 0, 280, UPGRADE_ATTACK, 35, 3, "妖斧，重击造成高额伤害" };
-	g_shopItems[7] = { 7, "影幽矢", 0, 220, UPGRADE_ATTACK, 16, 4, "远程暗影箭矢，适合高速高暴击" };
+	g_shopItems[3] = { 3, "幽牙短刃", 0, 80, UPGRADE_ATTACK, 8, 3, "幽光短刃，攻速快" };
+	g_shopItems[4] = { 4, "赤骨长矛", 0, 120, UPGRADE_ATTACK, 14, 4, "长柄骨矛，攻击距离更远" };
+	g_shopItems[5] = { 5, "暗影斩刀", 0, 180, UPGRADE_ATTACK, 22, 5, "暗影之力，伤害凌厉" };
+	g_shopItems[6] = { 6, "荒古妖斧", 0, 280, UPGRADE_ATTACK, 35, 6, "妖斧，重击造成高额伤害" };
+	g_shopItems[7] = { 7, "影幽矢", 0, 220, UPGRADE_ATTACK, 16, 7, "远程暗影箭矢，适合高速高暴击" };
 
 	g_shopCount = 8;
 
