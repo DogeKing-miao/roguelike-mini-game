@@ -21,11 +21,19 @@ static void initWeapons(void) {
 	g_weapons[0] = { 0, "短剑", 10, 500, 50.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "近战武器，均衡" };
 	g_weapons[1] = { 1, "战锤", 14, 600, 60.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "近战武器，伤害高" };
 	g_weapons[2] = { 2, "长弓", 7, 400, 200.0f, 1, 300.0f, WEAPON_MAX_LEVEL, "远程武器，攻速快" };
+<<<<<<< Updated upstream
 	g_weapons[3] = { 3, "幽牙短刃", 8, 500, 50.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "幽光短刃，攻速快" };
 	g_weapons[4] = { 4, "赤骨长矛", 14, 600, 70.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "长柄骨矛，攻击距离更远" };
 	g_weapons[5] = { 5, "暗影斩刀", 22, 650, 55.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "暗影之力，伤害凌厉" };
 	g_weapons[6] = { 6, "荒古妖斧", 35, 700, 60.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "妖斧，重击造成高额伤害" };
 	g_weapons[7] = { 7, "影幽矢", 16, 400, 200.0f, 1, 300.0f, WEAPON_MAX_LEVEL, "远程暗影箭矢，适合高速高暴击" };
+=======
+	g_weapons[3] = { 3, "幽牙短刃", 8, 350, 45.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "幽光短刃，攻速快" };
+	g_weapons[4] = { 4, "赤骨长矛", 14, 600, 100.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "长柄骨矛，攻击距离更远" };
+	g_weapons[5] = { 5, "暗影斩刀", 22, 650, 55.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "暗影之力，伤害凌厉" };
+	g_weapons[6] = { 6, "荒古妖斧", 35, 900, 70.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "妖斧，重击造成高额伤害" };
+	g_weapons[7] = { 7, "影幽矢", 16, 350, 220.0f, 1, 350.0f, WEAPON_MAX_LEVEL, "远程暗影箭矢，适合高速高暴击" };
+>>>>>>> Stashed changes
 	g_weaponCount = 8;
 }
 
@@ -48,7 +56,6 @@ static void initbossdash(void) {
 	dashState.exdamage = BOSS_DASH_DAMAGE;
 }
 
-static struct LevelDef g_levels[MAX_LEVELS];
 static struct LevelDef g_levels[MAX_LEVELS] = {
 	{ 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT, { 0 }, 1, 0 },
 	{ 1, 0, 25000, 3500, 2, { 0, 1 }, 2, 5 },
