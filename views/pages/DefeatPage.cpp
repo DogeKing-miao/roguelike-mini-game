@@ -115,4 +115,7 @@ void defeat_page_draw(int dlt) {
         flow_abandon_game();
         view_goto(PAGE_MAIN_MENU);
     }
+
+    /* 本页使用过粗体；离开页面前恢复普通字重，避免影响主菜单字体 */
+    settextstyle(20, 0, L"微软雅黑", 0, 0, FW_NORMAL, false, false, false);
 }

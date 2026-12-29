@@ -55,9 +55,18 @@ static void discard_input_messages(void) {
     }
 }
 
+/* 作用：按字号设置本页文字，字重固定为常规（不带字重的 settextstyle 会沿用上一页的粗体） */
+/* 用到的参数/数据：height 字高
+   要用的函数/取数接口：settextstyle
+   用到的宏/枚举：FW_NORMAL
+*/
+static void use_font(int height) {
+    settextstyle(height, 0, L"微软雅黑", 0, 0, FW_NORMAL, false, false, false);
+}
+
 /* 作用：画一条进度条，条里写当前值和上限（血条、经验条共用） */
 /* 用到的参数/数据：x、y 是左上角，width、height 是大小，value、maxValue 是当前值和上限，color 是填充色，label 是条里的字
-   要用的函数/取数接口：solidrectangle、settextstyle、textheight、outtextxy
+   要用的函数/取数接口：solidrectangle、use_font、textheight、outtextxy
 */
 static void draw_meter(int x, int y, int width, int height, int value, int maxValue, COLORREF color, const wchar_t* label) {
     int fillWidth = 0;
@@ -76,7 +85,7 @@ static void draw_meter(int x, int y, int width, int height, int value, int maxVa
         setfillcolor(color);
         solidrectangle(x, y, x + fillWidth, y + height);
     }
-    settextstyle(16, 0, L"微软雅黑");
+    use_font(16);
     settextcolor(HUD_TEXT_COLOR);
     outtextxy(x + 10, y + (height - textheight(label)) / 2, label);
 }
@@ -101,7 +110,7 @@ static void battle_draw_hud(const struct GameState* state) {
     line(0, FIELD_TOP - 1, WINDOW_WIDTH, FIELD_TOP - 1);
 
     /* 第一行：关卡、时间、波次、金币 */
-    settextstyle(22, 0, L"微软雅黑");
+    use_font(22);
     settextcolor(HUD_TEXT_COLOR);
     swprintf(text, 128, L"关卡 %d/%d", state->level, TOTAL_LEVELS);
     outtextxy(24, 10, text);
@@ -138,7 +147,7 @@ static void battle_draw_hud(const struct GameState* state) {
     draw_meter(320, 48, 300, 22, player->exp, player->nextExp, RGB(72, 140, 210), text);
 
     /* 武器栏：从 x=660 开始往右排，到暂停按钮前放不下就停 */
-    settextstyle(16, 0, L"微软雅黑");
+    use_font(16);
     settextcolor(HUD_TEXT_COLOR);
     weaponX = 660;
     outtextxy(weaponX, 50, L"武器：");
@@ -176,7 +185,7 @@ static void battle_draw_hud(const struct GameState* state) {
     setlinestyle(PS_SOLID, 2);
     roundrect(PAUSE_BTN_LEFT, PAUSE_BTN_TOP, PAUSE_BTN_RIGHT, PAUSE_BTN_BOTTOM, 18, 18);
     setlinestyle(PS_SOLID, 1);
-    settextstyle(20, 0, L"微软雅黑");
+    use_font(20);
     settextcolor(RGB(50, 42, 30));
     outtextxy(PAUSE_BTN_LEFT + (PAUSE_BTN_RIGHT - PAUSE_BTN_LEFT - textwidth(L"暂停")) / 2,
               PAUSE_BTN_TOP + (PAUSE_BTN_BOTTOM - PAUSE_BTN_TOP - textheight(L"暂停")) / 2, L"暂停");
