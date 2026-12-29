@@ -360,7 +360,7 @@ void flow_tutorial_skip(void) {
     /* TODO: 设 tutorial.done=1、tutorialDone=1、wantTutorial=0，清掉子弹；
        设 level=1、isTutorial=0、phase=PHASE_BATTLE，并刷第 1 关敌人 */
 
-    //获取当前游戏状态
+       //获取当前游戏状态
     struct GameState* state = &runtimeData.game;
 
     //只允许在教程阶段跳过，避免重复点击导致第一关重新初始化
@@ -569,9 +569,6 @@ void flow_select_upgrade(int cardIndex) {
 void flow_open_shop(void) {
     /* TODO: 记下 returnPhase 和 fromLevelEnd，设 categoryTab=0，把 phase 切到 PHASE_SHOP */
     struct GameState* state = &runtimeData.game;
-    for (int i = 0; i < SHOP_ITEM_COUNT; i++) {
-        state->shop.sold[i] = 0;
-    }
     state->shop.returnPhase = state->phase;
     state->shop.fromLevelEnd = (state->phase == PHASE_LEVEL_RESULT);
     state->shop.categoryTab = 0;
@@ -621,17 +618,16 @@ void flow_shop_buy(int itemId) {
     else if (item->category == SHOP_CAT_WEAPON) {
         if (player->weaponCount >= MAX_WEAPON_SLOTS)
             return;
+        for (int k = 0; k < MAX_WEAPON_SLOTS; k++) {
+            if (player->weapons[k].weaponId == item->weaponId)
+                return;
+        }
     }
     player->gold -= item->price;
     int provide = 1;
     switch (item->category) {
     case SHOP_CAT_WEAPON: {
-        int weaponlevel;
-        if (item->value > 0)
-            weaponlevel = item->value;
-        else
-            weaponlevel = 1;
-        provide = player_add_weapon(player, item->weaponId, weaponlevel);
+        provide = player_add_weapon(player, item->weaponId, 1);
         break;
     }
     case SHOP_CAT_POTION: {

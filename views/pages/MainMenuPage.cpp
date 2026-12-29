@@ -60,6 +60,7 @@ void main_menu_page_draw(int dlt) {
     setfillcolor(BLACK);
     solidrectangle(0, 0, screenW, screenH);
     setbkmode(TRANSPARENT);
+    settextstyle(24, 0, _T("微软雅黑"), 0, 0, FW_NORMAL, false, false, false);
     settextcolor(WHITE);
     settextstyle(192, 0, _T("微软雅黑"));
     int textW = textwidth(L"肉鸽游戏");
