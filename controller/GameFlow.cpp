@@ -45,10 +45,32 @@ static void flow_begin_level(int level, int isneedSave)
     state->wavesSpawned = 0;
     state->levelKillCount = 0;
     state->levelExpGained = 0;
-    state->isTutorial = 0;
+    state->isTutorial = (level == 0);  //第0关是教程关
     state->levelGoldGained = 0;
     state->finished = 0;
     state->levelTimeMs = 0;
+
+    //如果当前初始化的是教程关，则重置教程相关状态
+    if (state->isTutorial)
+    {
+        //恢复到移动教学阶段
+        state->tutorial.step = TUTORIAL_STEP_MOVE;
+
+        //重置教程完成标记
+        state->tutorial.done = 0;
+
+        //重置教学步骤计时器
+        state->tutorial.stepTimerMs = 0;
+
+        //重置移动教学完成标记
+        state->tutorial.moveDone = 0;
+
+        //标记本局教程尚未完成
+        state->tutorialDone = 0;
+
+        //保留教程需求
+        state->wantTutorial = 1;
+    }
 
     //是否需要保存本关卡进度
     if (isneedSave == 1)
@@ -70,7 +92,17 @@ static void flow_begin_level(int level, int isneedSave)
     //生成本关卡第一波敌人
     enemy_spawn_batch(state);
 
-    state->phase = PHASE_BATTLE;
+    //根据关卡类型切换游戏阶段
+    if (state->isTutorial)
+    {
+        //进入教程阶段
+        state->phase = PHASE_TUTORIAL;
+    }
+    else
+    {
+        //进入正式战斗阶段
+        state->phase = PHASE_BATTLE;
+    }
 }
 /* 作用：开始新一局：清空旧数据，初始化玩家，记下新老玩家选择，进入开场剧情 */
 /* 用到的参数/数据：参数 characterId、wantTutorial；数据 runtimeData.game
@@ -106,14 +138,67 @@ void flow_start_new_game(int characterId, int wantTutorial) {
     //初始化玩家
     player_init(&state->player, characterId, state->initWeaponId);
 
-    //！！！本轮不走剧情和教程直接进入第一关，后续再考虑相关内容！！！
+    //根据玩家的选择初始化关卡，并保存本关开始时的状态
+    if (state->wantTutorial)
+    {
+        //新手玩家，进入第0关（教程关）
+        flow_begin_level(0, 1);
+    }
+    else
+    {
+        //老玩家，直接进入第1关
+        flow_begin_level(1, 1);
+    }
+}
 
-   //初始化第一关
-    flow_begin_level(1, 1);
+/* 作用：根据移动和击杀进度推进教程，每帧最多切换一个步骤 */
+static void flow_update_tutorial(int dlt)
+{
+    struct GameState* state = &runtimeData.game;
+    struct TutorialState* tutorial = &state->tutorial;
 
-    //占位 不想删
-    (void)characterId;
-    (void)wantTutorial;
+    tutorial->stepTimerMs += dlt;
+    switch (tutorial->step)
+    {
+    case TUTORIAL_STEP_MOVE:
+        // 玩家移动过一次后，提示武器会自动攻击
+        if (tutorial->moveDone)
+        {
+            tutorial->step = TUTORIAL_STEP_ATTACK;
+            tutorial->stepTimerMs = 0;
+        }
+        break;
+
+    case TUTORIAL_STEP_ATTACK:
+        // 第一只小怪死亡后，提示击杀奖励
+        if (state->levelKillCount >= 1)
+        {
+            tutorial->step = TUTORIAL_STEP_REWARD;
+            tutorial->stepTimerMs = 0;
+        }
+        break;
+
+    case TUTORIAL_STEP_REWARD:
+        // 教程只刷一波，击杀全部小怪后结束教学
+        if (state->levelKillCount >= TUTORIAL_ENEMY_COUNT)
+        {
+            tutorial->step = TUTORIAL_STEP_CLEAR;
+            tutorial->stepTimerMs = 0;
+        }
+        break;
+
+    case TUTORIAL_STEP_CLEAR:
+        // 保留教程完成提示1.5秒，暂停时不累计时间
+        if (tutorial->stepTimerMs < 1500)
+        {
+            break;
+        }
+
+        // 复用关卡初始化，清场、保存第一关快照并生成首波敌人
+        // 自然完成和主动跳过共用同一套收尾逻辑
+        flow_tutorial_skip();
+        break;
+    }
 }
 
 /* 作用：每帧推进流程：按当前阶段跑该跑的逻辑 */
@@ -137,7 +222,7 @@ void flow_update(int dlt) {
     if (state->finished || dlt < 0) {
         return;
     }
-    if (state->phase != PHASE_BATTLE) {
+    if (state->phase != PHASE_BATTLE && state->phase != PHASE_TUTORIAL) {
         return; // 非战斗阶段不推进战斗
     }
 
@@ -149,29 +234,34 @@ void flow_update(int dlt) {
 
     // 累计本关和整局游戏的用时
     state->levelTimeMs += dlt;
-    state->totalTimeMs += dlt;
 
-    // 普通关倒计时最低为 0，Boss 关的剩余时间始终为 0
-    if (state->levelRemainMs > 0) {
-        state->levelRemainMs -= dlt;
-        if (state->levelRemainMs <= 0) {
-            state->levelRemainMs = 0;
+    // 教程只累计本关时间，不参与整局计时、倒计时和周期刷怪
+    if (!state->isTutorial)
+    {
+        state->totalTimeMs += dlt;
+
+        // 普通关倒计时最低为 0，Boss 关的剩余时间始终为 0
+        if (state->levelRemainMs > 0) {
+            state->levelRemainMs -= dlt;
+            if (state->levelRemainMs <= 0) {
+                state->levelRemainMs = 0;
+            }
         }
-    }
 
-    // 获取当前关卡配置
-    const struct LevelDef* levelDef = data_get_level(state->level);
-    if (!levelDef) {
-        return;
-    }
+        // 获取当前关卡配置
+        const struct LevelDef* levelDef = data_get_level(state->level);
+        if (!levelDef) {
+            return;
+        }
 
-    // 只有普通关尚未刷完所有波次时，才继续累计刷怪时间
-    if (!state->isBossLevel && state->wavesSpawned < levelDef->totalWaves) {
-        state->spawnTimerMs += dlt;
-        if (state->spawnTimerMs >= levelDef->spawnIntervalMs) {
-            // 扣除一次刷怪间隔，多出的时间留给下一波
-            state->spawnTimerMs -= levelDef->spawnIntervalMs;
-            enemy_spawn_batch(state);
+        // 只有普通关尚未刷完所有波次时，才继续累计刷怪时间
+        if (!state->isBossLevel && state->wavesSpawned < levelDef->totalWaves) {
+            state->spawnTimerMs += dlt;
+            if (state->spawnTimerMs >= levelDef->spawnIntervalMs) {
+                // 扣除一次刷怪间隔，多出的时间留给下一波
+                state->spawnTimerMs -= levelDef->spawnIntervalMs;
+                enemy_spawn_batch(state);
+            }
         }
     }
 
@@ -179,6 +269,10 @@ void flow_update(int dlt) {
     if (state->player.hp <= 0) {
         state->finished = 1;
         state->phase = PHASE_DEFEAT;
+    }
+    else if (state->isTutorial)
+    {
+        flow_update_tutorial(dlt);
     }
     else if (rules_level_pass(state)) {
         if (game_state_has_next_level(state)) {
@@ -213,8 +307,21 @@ void flow_update(int dlt) {
 */
 void flow_move_player(int dirX, int dirY, int dlt) {
     /* TODO: 只在 PHASE_BATTLE 或 PHASE_TUTORIAL 阶段调用 player_move(state, dirX, dirY, dlt) */
-    if (runtimeData.game.phase == PHASE_BATTLE || runtimeData.game.phase == PHASE_TUTORIAL) {
-        player_move(&runtimeData.game, dirX, dirY, dlt);
+    struct GameState* state = &runtimeData.game;
+    if (state->phase == PHASE_BATTLE || state->phase == PHASE_TUTORIAL)
+    {
+        // 记录移动前的位置
+        float oldX = state->player.x;
+        float oldY = state->player.y;
+
+        player_move(state, dirX, dirY, dlt);
+
+        // 教程中只有位置发生变化才算移动成功，贴墙向外走不算
+        if (state->phase == PHASE_TUTORIAL &&
+            (state->player.x != oldX || state->player.y != oldY))
+        {
+            state->tutorial.moveDone = 1;
+        }
     }
     (void)dirX;
     (void)dirY;
@@ -252,6 +359,26 @@ void flow_story_skip(void) {
 void flow_tutorial_skip(void) {
     /* TODO: 设 tutorial.done=1、tutorialDone=1、wantTutorial=0，清掉子弹；
        设 level=1、isTutorial=0、phase=PHASE_BATTLE，并刷第 1 关敌人 */
+
+       //获取当前游戏状态
+    struct GameState* state = &runtimeData.game;
+
+    //只允许在教程阶段跳过，避免重复点击导致第一关重新初始化
+    if (state->phase != PHASE_TUTORIAL)
+    {
+        return;
+    }
+
+    //初始化正式第一关
+    flow_begin_level(1, 1);
+
+    //确认成功进入第一关后，再更新教程标记
+    if (state->phase == PHASE_BATTLE && state->level == 1)
+    {
+        state->tutorial.done = 1;
+        state->tutorialDone = 1;
+        state->wantTutorial = 0;
+    }
 }
 
 /* 作用：暂停游戏：记下暂停前阶段，把 phase 切到 PHASE_PAUSE */
@@ -491,6 +618,10 @@ void flow_shop_buy(int itemId) {
     else if (item->category == SHOP_CAT_WEAPON) {
         if (player->weaponCount >= MAX_WEAPON_SLOTS)
             return;
+        for (int k = 0; k < MAX_WEAPON_SLOTS; k++) {
+            if (player->weapons[k].weaponId == item->weaponId)
+                return;
+        }
     }
     player->gold -= item->price;
     int provide = 1;

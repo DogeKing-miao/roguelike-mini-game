@@ -30,7 +30,7 @@ static void utf8_to_wide(const char* src, wchar_t* dst, int dstSize) {
 void shop_page_enter(void) {
     /* TODO: 把 runtimeData.game.shop.categoryTab 重置为 0（默认显示武器分类） */
         for (int i = 0; i < SHOP_ITEM_COUNT; i++) {
-        state->shop.sold[i] = 0;
+            runtimeData.game.shop.sold[i] = 0;
     }
     runtimeData.game.shop.categoryTab = 0;
 }
@@ -129,8 +129,21 @@ void shop_page_draw(int dlt) {
                 outtextxy(rowX0 + 16, rowY + 8, weaponName);
             }
             else {
-                swprintf_s(buf, 64, L"武器 #%d", wid);
-                outtextxy(rowX0 + 16, rowY + 8, buf);
+                int found = 0;
+                int shopTotal = data_shop_count();
+                for (int k = 0; k < shopTotal; k++) {
+                    const struct ShopItemDef* it = data_get_shop_item(k);
+                    if (it != NULL && it->category == 0 && it->weaponId == wid) {
+                        utf8_to_wide(it->name, weaponName, MAX_NAME_LEN * 2);
+                        outtextxy(rowX0 + 16, rowY + 8, weaponName);
+                        found = 1;
+                        break;
+                    }
+                }
+                if (!found) {
+                    swprintf_s(buf, 64, L"武器 #%d", wid);
+                    outtextxy(rowX0 + 16, rowY + 8, buf);
+                }
             }
             swprintf_s(buf, 64, L"Lv.%d / %d", runtimeData.game.player.weapons[s].level, WEAPON_MAX_LEVEL);
             settextstyle(18, 0, _T("微软雅黑"));
@@ -330,5 +343,4 @@ void shop_page_draw(int dlt) {
 
         }
     }
-
 }

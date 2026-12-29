@@ -21,7 +21,12 @@ static void initWeapons(void) {
 	g_weapons[0] = { 0, "短剑", 10, 500, 50.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "近战武器，均衡" };
 	g_weapons[1] = { 1, "战锤", 14, 600, 60.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "近战武器，伤害高" };
 	g_weapons[2] = { 2, "长弓", 7, 400, 200.0f, 1, 300.0f, WEAPON_MAX_LEVEL, "远程武器，攻速快" };
-	g_weaponCount = 3;
+	g_weapons[3] = { 3, "幽牙短刃", 8, 500, 50.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "幽光短刃，攻速快" };
+	g_weapons[4] = { 4, "赤骨长矛", 14, 600, 70.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "长柄骨矛，攻击距离更远" };
+	g_weapons[5] = { 5, "暗影斩刀", 22, 650, 55.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "暗影之力，伤害凌厉" };
+	g_weapons[6] = { 6, "荒古妖斧", 35, 700, 60.0f, 0, 0.0f, WEAPON_MAX_LEVEL, "妖斧，重击造成高额伤害" };
+	g_weapons[7] = { 7, "影幽矢", 16, 400, 200.0f, 1, 300.0f, WEAPON_MAX_LEVEL, "远程暗影箭矢，适合高速高暴击" };
+	g_weaponCount = 8;
 }
 
 static struct EnemyDef g_enemies[MAX_ENEMIES_DEF];
@@ -34,14 +39,23 @@ static void initEnemies(void) {
 	g_enemyCount = 3;
 }
 
-static struct LevelDef g_levels[MAX_LEVELS];
+static struct LevelDef g_levels[MAX_LEVELS] = {
+	{ 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT,{ 0 }, 1, 0 },
+	{ 1, 0, 25000, 3500, 2,{ 0, 1 }, 2, 5 },
+	{ 2, 0, 30000, 3000, 3,{ 0, 1 }, 2, 5 },
+	{ 3, 0, 35000, 2500, 4,{ 0, 1 }, 2, 7 },
+	{ 4, 1, 25000, 2500, 1,{ 2 }, 1, 1 },
+	{ 5, 0, 40000, 2200, 3,{ 0, 1 }, 2, 7 },
+	{ 6, 0, 45000, 2200, 3,{ 0, 1 }, 2, 8 },
+	{ 7, 0, 50000, 2000, 4,{ 0, 1 }, 2, 8 },
+	{ 8, 0, 55000, 1800, 4,{ 0, 1 }, 2, 9 },
+	{ 9, 1, 60000, 1800, 1,{ 0, 1, 2 }, 3, 7 },
+	{ 10, 1, 6000, 1800, 2,{ 2 }, 1, 5 }
+};
 static int g_levelCount = 0;
 
 static void initLevels(void) {
-	g_levels[0] = { 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT, { 0 }, 1, 0 };
-	g_levels[1] = { 1, 0, 30000, 5000, 3, { 0, 1 }, 2, 5 };
-	g_levels[2] = { 2, 1, 0, 0, 1, { 2 }, 1, 0 };
-	g_levelCount = 3;
+	g_levelCount = 11;
 }
 
 static struct UpgradeCardDef g_upgrades[MAX_UPGRADES];
@@ -70,7 +84,14 @@ static int g_shopCount = 0;
 static void initShopItems(void) {
 	g_shopItems[0] = { 0, "生命药水", 1, 15, UPGRADE_MAX_HP, 20, -1, "恢复生命上限" };
 	g_shopItems[1] = { 1, "强化剂", 2, 25, UPGRADE_ATTACK, 5, -1, "提升攻击力" };
-	g_shopCount = 2;
+	g_shopItems[2] = { 2, "臻品强化剂", 2, 60, UPGRADE_ATTACK, 15, -1, "大幅提升攻击力" };
+	g_shopItems[3] = { 3, "幽牙短刃", 0, 80, UPGRADE_ATTACK, 8, 3, "幽光短刃，攻速快" };
+	g_shopItems[4] = { 4, "赤骨长矛", 0, 120, UPGRADE_ATTACK, 14, 4, "长柄骨矛，攻击距离更远" };
+	g_shopItems[5] = { 5, "暗影斩刀", 0, 180, UPGRADE_ATTACK, 22, 5, "暗影之力，伤害凌厉" };
+	g_shopItems[6] = { 6, "荒古妖斧", 0, 280, UPGRADE_ATTACK, 35, 6, "妖斧，重击造成高额伤害" };
+	g_shopItems[7] = { 7, "影幽矢", 0, 220, UPGRADE_ATTACK, 16, 7, "远程暗影箭矢，适合高速高暴击" };
+	g_shopCount = 8;
+
 }
 
 static struct TutorialStepDef g_tutorialSteps[MAX_TUTORIAL_STEPS];
@@ -89,11 +110,13 @@ static int g_storyCount[3] = { 0, 0, 0 };
 
 static void initStoryLines(void) {
 	g_storyLines[0][0] = { 0, "旁白", "欢迎来到肉鸽小游戏！" };
-	g_storyLines[1][0] = { 1, "旁白", "恭喜你通关了！" };
-	g_storyLines[2][0] = { 2, "旁白", "我还会再回来的！" };
+	g_storyLines[1][0] = { 1, "姗", "烤鱼，有件事我瞒了你很久。你一直知道我是云海的闺蜜，也清楚很多见面的机会都是我帮你牵的线。我看着你朝着喜欢的人努力，一直真心盼着你能如愿。" };
+	g_storyLines[1][1] = { 1,"姗", "可是我喜欢你很久了。看着你奔赴云海的时候，我只能把这份心意收好，只以朋友的身份陪着你。我来这里，一开始仅仅是想把你救出去。但走到这里我才明白——我不想再只做那个成全你的人了。" };
+	g_storyLines[2][0] = { 2, "教官", "明明胜算渺茫，为什么还要一路打过来？" };
+	g_storyLines[2][1] = { 2, "姗", "我……只想让他平安。" };
 	g_storyCount[0] = 1;
-	g_storyCount[1] = 1;
-	g_storyCount[2] = 1;
+	g_storyCount[1] = 2;
+	g_storyCount[2] = 2;
 }
 
 static struct TeamMemberDef g_teamMembers[MAX_TEAM_MEMBERS];
