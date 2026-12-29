@@ -34,6 +34,16 @@ static void initEnemies(void) {
 	g_enemyCount = 3;
 }
 
+struct bossdash dashState;//该结构公开给Battle.cpp使用，记录Boss冲撞的状态
+static void initbossdash(void) {
+	dashState.dashSpeed = BOSS_DASH_SPEED;
+	dashState.dashDurationMs = 0;
+	dashState.cooldownMs = BOSS_DASH_COOLDOWN_MS;
+	dashState.isDashing = 0;
+	dashState.exdamage = BOSS_DASH_DAMAGE;
+}
+
+static struct LevelDef g_levels[MAX_LEVELS];
 static struct LevelDef g_levels[MAX_LEVELS] = {
 	{ 0, 0, 0, 0, TUTORIAL_ENEMY_COUNT, { 0 }, 1, 0 },
 	{ 1, 0, 25000, 3500, 2, { 0, 1 }, 2, 5 },
@@ -142,6 +152,7 @@ int data_init(void) {
 	initStoryLines();
 	initShopItems();
 	initTeamMembers();
+	initbossdash();
 	return 1;
 }
 
@@ -188,6 +199,10 @@ const struct EnemyDef* data_get_enemy(int id) {
 		}
 	}
 	return 0;
+}
+/*zuo用：查找boss冲刺的状态*/
+struct bossdash* data_get_boss_dash_state(void) {
+	return &dashState;
 }
 
 /* 作用：按关卡编号找关卡配置 */
