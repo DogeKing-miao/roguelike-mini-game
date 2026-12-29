@@ -15,7 +15,7 @@ struct GameRunTimeData runtimeData;
    用到的宏/枚举：PAGE_NONE（View.h）
 */
 void game_runtime_init(void) {
-    
+    memset(&runtimeData, 0, sizeof(runtimeDate));
 }
 
 /* 作用：请求退出游戏，只把退出标志设成 1 */
