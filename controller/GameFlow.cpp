@@ -496,12 +496,7 @@ void flow_shop_buy(int itemId) {
     int provide = 1;
     switch (item->category) {
     case SHOP_CAT_WEAPON: {
-        int weaponlevel;
-        if (item->value > 0)
-            weaponlevel = item->value;
-        else
-            weaponlevel = 1;
-        provide = player_add_weapon(player, item->weaponId, weaponlevel);
+        provide = player_add_weapon(player, item->weaponId, 1);
         break;
     }
     case SHOP_CAT_POTION: {
