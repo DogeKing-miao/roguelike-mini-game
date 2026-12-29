@@ -77,7 +77,7 @@ static struct ShopItemDef g_shopItems[MAX_SHOP_ITEMS];
 static int g_shopCount = 0;
 
 static void initShopItems(void) {
-	g_shopItems[0] = { 0, "生命药水", 1, 15, UPGRADE_MAX_HP, 20, -1, "恢复生命上限" };
+	g_shopItems[0] = { 0, "生命药水", 1, 15, UPGRADE_MAX_HP, 20, -1, "恢复 20% 生命" };
 	g_shopItems[1] = { 1, "强化剂", 2, 25, UPGRADE_ATTACK, 5, -1, "提升攻击力" };
 	g_shopItems[2] = { 2, "臻品强化剂", 2, 60, UPGRADE_ATTACK, 15, -1, "大幅提升攻击力" };
 	g_shopItems[3] = { 3, "幽牙短刃", 0, 80, UPGRADE_ATTACK, 8, 0, "幽光短刃，攻速快" };

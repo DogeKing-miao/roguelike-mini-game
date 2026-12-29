@@ -63,6 +63,7 @@ void shop_page_draw(int dlt) {
     wchar_t itemName[MAX_NAME_LEN * 2];
     wchar_t itemDesc[MAX_TEXT_LEN * 2];
     int cardBtnX[8], cardBtnY[8], cardIdx[8];
+    int cardClickX[8], cardClickY[8], cardClickW[8], cardClickH[8];
     int upBtnX[6], upBtnY[6], upSlot[6];
     int bottomX, bottomY;
     int cardN = 0, upN = 0;
@@ -227,6 +228,10 @@ void shop_page_draw(int dlt) {
             cardBtnX[cardN] = btnX;
             cardBtnY[cardN] = btnY;
             cardIdx[cardN] = j;
+            cardClickX[cardN] = cardX;
+            cardClickY[cardN] = cardY;
+            cardClickW[cardN] = 540;
+            cardClickH[cardN] = 130;
 
             if (runtimeData.game.shop.sold[j]) {
                 setfillcolor(0x8CA9BF);
@@ -292,7 +297,9 @@ void shop_page_draw(int dlt) {
 
         if (runtimeData.game.shop.categoryTab != 3) {
             for (i = 0; i < cardN; i++) {
-                if (msg.x > cardBtnX[i] && msg.x < cardBtnX[i] + 120 && msg.y > cardBtnY[i] && msg.y < cardBtnY[i] + 36) {
+                if ((msg.x > cardBtnX[i] && msg.x < cardBtnX[i] + 120 && msg.y > cardBtnY[i] && msg.y < cardBtnY[i] + 36) ||
+                    (msg.x >= cardClickX[i] && msg.x <= cardClickX[i] + cardClickW[i] &&
+                     msg.y >= cardClickY[i] && msg.y <= cardClickY[i] + cardClickH[i])) {
                     flow_shop_buy(cardIdx[i]);
                     //audio_play_sfx();
                 }
