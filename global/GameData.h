@@ -6,6 +6,11 @@
 
 #include "Const.h"
 
+/*----------- boss冲撞状态-------------- */
+#define BOSS_DASH_SPEED 400.0f              /* Boss 冲撞速度（像素/秒） */
+#define BOSS_DASH_COOLDOWN_MS 3000          /* Boss 冲撞冷却时间（毫秒） */
+#define BOSS_DASH_DAMAGE 20                /* Boss 冲撞伤害 */
+#define BOSS_DASH_DURATION_MS 500          /* Boss 冲撞持续时间（毫秒） */
 
 /* ---------- 每张表最多放几条 ---------- */
 #define MAX_CHARACTERS 3            /* 角色最多 3 个 */
@@ -86,7 +91,16 @@ struct EnemyDef {
     int isBoss;                     /* 1 是 Boss；0 是普通敌人 */
     char desc[MAX_TEXT_LEN];        /* 敌人说明 */
 };
-
+/*boss冲刺的行为状态记录*/
+struct bossdash {
+    float dashSpeed;                /*冲刺速度*/
+    int dashDurationMs;             /*冲刺持续时间*/
+    int cooldownMs;                 /*冷却时间*/
+    int isDashing;                  /*是否在冲刺*/
+    int exdamage;                   /*额外伤害*/
+	float dashDirX;                   /*冲刺方向X*/
+	float dashDirY;                   /*冲刺方向Y*/
+};
 /* 关卡配置 */
 struct LevelDef {
     int id;                         /* 关卡编号：0 教程关，1~10 正式关 */
@@ -161,6 +175,9 @@ const struct WeaponDef* data_get_weapon(int id);
 /* 敌人表：有几种敌人 / 按编号取敌人 */
 int data_enemy_count(void);
 const struct EnemyDef* data_get_enemy(int id);
+
+/*boss冲刺状态表*/
+struct bossdash* data_get_boss_dash_state(void);
 
 /* 关卡表：按编号取关卡（0 教程关，1~10 正式关），越界返回 NULL */
 const struct LevelDef* data_get_level(int level);
