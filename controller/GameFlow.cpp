@@ -442,9 +442,6 @@ void flow_select_upgrade(int cardIndex) {
 void flow_open_shop(void) {
     /* TODO: 记下 returnPhase 和 fromLevelEnd，设 categoryTab=0，把 phase 切到 PHASE_SHOP */
     struct GameState* state = &runtimeData.game;
-    for (int i = 0; i < SHOP_ITEM_COUNT; i++) {
-        state->shop.sold[i] = 0;
-    }
     state->shop.returnPhase = state->phase;
     state->shop.fromLevelEnd = (state->phase == PHASE_LEVEL_RESULT);
     state->shop.categoryTab = 0;

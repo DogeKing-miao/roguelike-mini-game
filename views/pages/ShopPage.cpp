@@ -29,6 +29,9 @@ static void utf8_to_wide(const char* src, wchar_t* dst, int dstSize) {
 /* 作用：刚进入本页时调用一次，把分类页签恢复成默认（0 武器） */
 void shop_page_enter(void) {
     /* TODO: 把 runtimeData.game.shop.categoryTab 重置为 0（默认显示武器分类） */
+        for (int i = 0; i < SHOP_ITEM_COUNT; i++) {
+        state->shop.sold[i] = 0;
+    }
     runtimeData.game.shop.categoryTab = 0;
 }
 
@@ -201,7 +204,7 @@ void shop_page_draw(int dlt) {
             utf8_to_wide(item->name, itemName, MAX_NAME_LEN * 2);
             outtextxy(cardX + 16, cardY + 12, itemName);
 
-            settextstyle(16, 0, _T("微软雅黑"));
+            settextstyle(18, 0, _T("微软雅黑"));
             utf8_to_wide(item->desc, itemDesc, MAX_TEXT_LEN * 2);
             outtextxy(cardX + 16, cardY + 44, itemDesc);
 
