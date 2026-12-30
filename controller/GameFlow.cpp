@@ -138,16 +138,16 @@ void flow_start_new_game(int characterId, int wantTutorial) {
     //初始化玩家
     player_init(&state->player, characterId, state->initWeaponId);
 
-    //根据玩家的选择初始化关卡，并保存本关开始时的状态
-    if (state->wantTutorial)
+    // game_state_init 已经清零了剧情进度和 introDone，从开场第一句开始
+    state->story.storyId = STORY_ID_OPENING;
+    state->phase = PHASE_STORY_OPENING;
+
+    // StoryPage 的绘制和按钮接好后，把这里改成 true
+    const bool storyPageReady = false;
+    if (!storyPageReady || data_story_count(STORY_ID_OPENING) == 0)
     {
-        //新手玩家，进入第0关（教程关）
-        flow_begin_level(0, 1);
-    }
-    else
-    {
-        //老玩家，直接进入第1关
-        flow_begin_level(1, 1);
+        // 页面或台词还没准备好时，直接走跳过剧情的流程
+        flow_story_skip();
     }
 }
 
@@ -201,6 +201,22 @@ static void flow_update_tutorial(int dlt)
     }
 }
 
+// 打字和点击补全共用同一种计数方式
+static int flow_story_char_count(const struct StoryLineDef* line)
+{
+    // UTF-8 的一个汉字占多个字节，只数每个字符的第一个字节
+    int charCount = 0;
+    for (int i = 0; line->text[i] != '\0'; i++)
+    {
+        unsigned char byte = line->text[i];
+        if (byte < 0x80 || byte >= 0xC0)
+        {
+            charCount++;
+        }
+    }
+    return charCount;
+}
+
 /* 作用：每帧推进流程：按当前阶段跑该跑的逻辑 */
 /* 用到的参数/数据：参数 dlt；数据 runtimeData.game 的 phase / finished / level / levelRemainMs / spawnTimerMs / wavesSpawned / tutorial / player / enemies / bullets
    要用的函数/取数接口：player_update、player_weapons_update、enemy_update_all、bullet_update_all、enemy_spawn_batch、enemy_count_alive、enemy_has_alive_boss、rules_level_pass、rules_score、rules_rating、data_get_level
@@ -219,7 +235,45 @@ void flow_update(int dlt) {
     */
 
     struct GameState* state = &runtimeData.game;
-    if (state->finished || dlt < 0) {
+    if (dlt < 0)
+    {
+        return;
+    }
+
+    // 胜利或失败时游戏已经结束，但剧情页仍然需要逐字显示台词
+    if (state->phase == PHASE_STORY_OPENING || runtimeData.currentPage == PAGE_STORY)
+    {
+        struct StoryState* story = &state->story;
+        if (story->finished)
+        {
+            return;
+        }
+
+        const struct StoryLineDef* line = data_get_story_line(story->storyId, story->lineIndex);
+        if (line == NULL)
+        {
+            return;
+        }
+
+        // 每 50 毫秒显示一个字，剩余时间留给下一帧
+        const int intervalMs = 50;
+        int charCount = flow_story_char_count(line);
+        story->charTimerMs += dlt;
+        while (story->charTimerMs >= intervalMs && story->charIndex < charCount)
+        {
+            story->charTimerMs -= intervalMs;
+            story->charIndex++;
+        }
+
+        // 打完本句后等待玩家点击继续，不自动翻页
+        if (story->charIndex == charCount)
+        {
+            story->charTimerMs = 0;
+        }
+        return;
+    }
+
+    if (state->finished) {
         return;
     }
     if (state->phase != PHASE_BATTLE && state->phase != PHASE_TUTORIAL) {
@@ -283,6 +337,12 @@ void flow_update(int dlt) {
             // 通过最后一关，整局游戏胜利
             state->finished = 1;
             state->phase = PHASE_VICTORY;
+            // 只在胜负确定时准备对应的剧情，是否进入剧情页由页面决定
+            state->story.storyId = STORY_ID_VICTORY;
+            state->story.lineIndex = 0;
+            state->story.charIndex = 0;
+            state->story.charTimerMs = 0;
+            state->story.finished = 0;
         }
     }
 
@@ -337,6 +397,47 @@ void flow_story_next(void) {
     /* TODO: story.finished 为真就直接返回；当前句没显示完就先补全整句；显示完了就 lineIndex+1；
        最后一句结束后设 finished=1，并按开场/结局把 phase 切到教程关、第 1 关战斗或对应结算页；
        进教程关时设好 level=0、isTutorial=1、不限时并刷 TUTORIAL_ENEMY_COUNT 只小怪 */
+
+    struct StoryState* story = &runtimeData.game.story;
+    if (story->finished)
+    {
+        return;
+    }
+
+    // 没有可播放的台词时，直接走剧情结束流程
+    int lineCount = data_story_count(story->storyId);
+    if (story->lineIndex >= lineCount)
+    {
+        flow_story_skip();
+        return;
+    }
+
+    const struct StoryLineDef* line = data_get_story_line(story->storyId, story->lineIndex);
+    if (line == NULL)
+    {
+        return;
+    }
+
+    int charCount = flow_story_char_count(line);
+
+    story->charTimerMs = 0;
+    // 这一句还没打完，本次点击只补全台词
+    if (story->charIndex < charCount)
+    {
+        story->charIndex = charCount;
+        return;
+    }
+
+    // 还有下一句，从头开始打字
+    if (story->lineIndex + 1 < lineCount)
+    {
+        story->lineIndex++;
+        story->charIndex = 0;
+        return;
+    }
+
+    // 最后一句已显示完，和跳过剧情共用同一套收尾逻辑
+    flow_story_skip();
 }
 
 /* 作用：跳过整段剧情：标记结束，并把阶段切到教程关或第 1 关战斗 */
@@ -349,6 +450,57 @@ void flow_story_skip(void) {
        为 1（新手）就设 phase=PHASE_TUTORIAL、level=0、isTutorial=1、levelRemainMs=0、
        tutorial.step=TUTORIAL_STEP_MOVE，并刷一次 TUTORIAL_ENEMY_COUNT 只简单小怪；
        为 0（老玩家）就设 phase=PHASE_BATTLE、level=1、isTutorial=0，并刷第 1 关敌人 */
+
+    struct GameState* state = &runtimeData.game;
+    struct StoryState* story = &state->story;
+
+    // 同一段剧情只处理一次，防止连续点击重复进入关卡
+    if (story->finished)
+    {
+        return;
+    }
+
+    switch (story->storyId)
+    {
+    case STORY_ID_OPENING:
+        // 开场剧情结束后，按选角前的选择进入教程关或第一关
+        if (state->phase != PHASE_STORY_OPENING)
+        {
+            return;
+        }
+        //根据玩家的选择初始化关卡，并保存本关开始时的状态
+        if (state->wantTutorial)
+        {
+            //新手玩家，进入第0关（教程关）
+            flow_begin_level(0, 1);
+        }
+        else
+        {
+            //老玩家，直接进入第1关
+            flow_begin_level(1, 1);
+        }
+
+        // 如果关卡数据缺失，初始化会提前返回，仍停留在开场阶段
+        if (state->phase == PHASE_STORY_OPENING)
+        {
+            return;
+        }
+        state->introDone = 1;
+        break;
+
+    case STORY_ID_VICTORY:
+        state->phase = PHASE_VICTORY;
+        break;
+
+    case STORY_ID_DEFEAT:
+        state->phase = PHASE_DEFEAT;
+        break;
+
+    default:
+        return;
+    }
+
+    story->finished = 1;
 }
 
 /* 作用：跳过教程关：标记完成并切到第 1 关战斗 */
@@ -373,7 +525,7 @@ void flow_tutorial_skip(void) {
     flow_begin_level(1, 1);
 
     //确认成功进入第一关后，再更新教程标记
-    if (state->phase == PHASE_BATTLE && state->level == 1)
+    if (state->phase == PHASE_BATTLE)
     {
         state->tutorial.done = 1;
         state->tutorialDone = 1;
