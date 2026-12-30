@@ -8,7 +8,7 @@
  *
  * 说明：
  *   1. 本页按当前 UI 方向只画背景和文字，不画对话框、头像、标题、按钮或提示；
- *      当前不加载任何图片素材，背景用深色渐变代替，后续接入素材时只替换背景绘制。
+ *      当前不加载任何图片素材，背景用纯黑代替（和主菜单一致），后续接入素材时只替换背景绘制。
  *   2. 打字机和逐行节奏由本页负责推进（charIndex / charTimerMs）；
  *      flow_story_next / flow_story_skip 负责句数推进、finished 标记和阶段切换。
  *      flow_update 不需要再重复推进剧情打字机，否则一次点击会跳两格。
@@ -28,10 +28,8 @@
 
 namespace {
 
-const COLORREF STORY_BG_TOP = RGB(4, 10, 20);
-const COLORREF STORY_BG_BOTTOM = RGB(15, 34, 56);
-const COLORREF STORY_TEXT = RGB(238, 243, 250);
-const COLORREF STORY_TEXT_SHADOW = RGB(2, 6, 12);
+const COLORREF STORY_BLACK = RGB(0, 0, 0);
+const COLORREF STORY_TEXT = RGB(255, 255, 255);
 
 const int STORY_TEXT_X = 96;
 const int STORY_TEXT_TOP = 44;
@@ -115,15 +113,9 @@ std::vector<std::wstring> story_wrap(const std::wstring& text, int maxWidth) {
 }
 
 void draw_story_background(void) {
-    for (int y = 0; y < WINDOW_HEIGHT; y += 8) {
-        float t = (float)y / (float)(WINDOW_HEIGHT - 1);
-        int r = (int)(4 + (15 - 4) * t);
-        int g = (int)(10 + (34 - 10) * t);
-        int b = (int)(20 + (56 - 20) * t);
-        setfillcolor(RGB(r, g, b));
-        solidrectangle(0, y, WINDOW_WIDTH, y + 8);
-    }
-
+    /* 和主菜单一致的纯黑背景，不加载图片、不加额外装饰 */
+    setfillcolor(STORY_BLACK);
+    solidrectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
 }
 
 void story_reset_animation(void) {
@@ -198,8 +190,6 @@ void story_draw_lines(const struct StoryState* story) {
                 remaining -= take;
             }
             if (!part.empty()) {
-                settextcolor(STORY_TEXT_SHADOW);
-                outtextxy(STORY_TEXT_X + 3, y + 3, part.c_str());
                 settextcolor(STORY_TEXT);
                 outtextxy(STORY_TEXT_X, y, part.c_str());
             }

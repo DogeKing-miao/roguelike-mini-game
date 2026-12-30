@@ -1,11 +1,11 @@
 /**
- * 文件作用：玩法说明页：显示操作与规则说明，点击「返回主菜单」回到主菜单。
+ * 文件作用：玩法说明页：纯黑底 + 白色说明块，风格与主菜单保持一致的简洁黑白。
  *
- * 说明：本页暂时不加载任何图片素材，背景、面板、按钮全部用 EasyX 绘制；
- *       后续统一接入夜林素材时，只需替换背景/面板绘制，不必改规则文字。
+ * 说明：
+ *   1. 本页不加载任何图片素材，背景、说明块、按钮全部用 EasyX 绘制；
+ *   2. 只使用黑色、白色、浅灰（hover）三种颜色，不出现蓝/金/渐变等额外装饰。
  */
 
-#include <stdio.h>
 #include <easyx.h>
 #include "../Pages.h"
 #include "../View.h"
@@ -17,27 +17,16 @@
 
 namespace {
 
-const COLORREF HELP_BG_TOP = RGB(6, 12, 24);
-const COLORREF HELP_BG_BOTTOM = RGB(16, 34, 54);
-const COLORREF HELP_PANEL = RGB(10, 22, 38);
-const COLORREF HELP_PANEL_SHADOW = RGB(3, 8, 16);
-const COLORREF HELP_PANEL_BORDER = RGB(54, 78, 108);
-const COLORREF HELP_GOLD = RGB(236, 196, 112);
-const COLORREF HELP_GOLD_HOVER = RGB(248, 214, 142);
-const COLORREF HELP_TEXT = RGB(238, 243, 250);
-const COLORREF HELP_MUTED = RGB(160, 178, 198);
-const COLORREF HELP_DARK_TEXT = RGB(24, 20, 12);
+const COLORREF HELP_BLACK = RGB(0, 0, 0);
+const COLORREF HELP_WHITE = RGB(255, 255, 255);
+const COLORREF HELP_HOVER = RGB(220, 220, 220);
 
-const int HELP_PANEL_X = 64;
-const int HELP_PANEL_Y = 116;
-const int HELP_PANEL_W = 1152;
-const int HELP_PANEL_H = 476;
-const int HELP_LEFT_BULLET_X = 92;
-const int HELP_LEFT_TEXT_X = 112;
-const int HELP_RIGHT_BULLET_X = 650;
-const int HELP_RIGHT_TEXT_X = 670;
-const int HELP_ROW_START_Y = 138;
-const int HELP_ROW_HEIGHT = 102;
+const int HELP_CARD_W = 540;
+const int HELP_CARD_H = 108;
+const int HELP_CARD_GAP_X = 20;
+const int HELP_CARD_GAP_Y = 16;
+const int HELP_CARD_X0 = 90;
+const int HELP_CARD_Y0 = 150;
 
 struct HelpSection {
     const wchar_t* title;
@@ -45,7 +34,7 @@ struct HelpSection {
     const wchar_t* line2;
 };
 
-/* 全部文字写死在代码里；数值与当前 Const.h 保持一致（10 关 / 3 角色 / 6 武器栏 / 50 金币等）。 */
+/* 文字写死在代码里，数值与当前 Const.h 保持一致。 */
 const HelpSection kLeftSections[4] = {
     {
         L"移动与攻击",
@@ -97,74 +86,39 @@ void help_set_font(int size, bool bold) {
     setbkmode(TRANSPARENT);
 }
 
-void help_text_left(int x, int y, const wchar_t* text, int size, COLORREF color, bool bold = false) {
-    help_set_font(size, bold);
-    settextcolor(color);
-    outtextxy(x, y, text);
-}
-
 void help_text_center(int cx, int y, const wchar_t* text, int size, COLORREF color, bool bold = false) {
     help_set_font(size, bold);
     settextcolor(color);
     outtextxy(cx - textwidth(text) / 2, y, text);
 }
 
-/* 深色夜林氛围的渐变背景（纯代码，不加载图片） */
-void draw_help_background(void) {
-    for (int y = 0; y < WINDOW_HEIGHT; y += 8) {
-        float t = (float)y / (float)(WINDOW_HEIGHT - 1);
-        int r = HELP_BG_TOP & 0xFF;
-        int g = (HELP_BG_TOP >> 8) & 0xFF;
-        int b = (HELP_BG_TOP >> 16) & 0xFF;
-        int r2 = HELP_BG_BOTTOM & 0xFF;
-        int g2 = (HELP_BG_BOTTOM >> 8) & 0xFF;
-        int b2 = (HELP_BG_BOTTOM >> 16) & 0xFF;
-        setfillcolor(RGB(
-            r + (int)((r2 - r) * t),
-            g + (int)((g2 - g) * t),
-            b + (int)((b2 - b) * t)));
-        solidrectangle(0, y, WINDOW_WIDTH, y + 8);
-    }
+void draw_help_card(int x, int y, const HelpSection& section) {
+    /* 白底黑字，和主菜单的白色按钮保持同一种简洁风格 */
+    setfillcolor(HELP_WHITE);
+    solidrectangle(x, y, x + HELP_CARD_W, y + HELP_CARD_H);
 
-    /* 顶部一条很淡的金色横线，作为版式装饰 */
-    setlinecolor(RGB(78, 68, 42));
-    line(64, 104, WINDOW_WIDTH - 64, 104);
-}
+    help_set_font(22, true);
+    settextcolor(HELP_BLACK);
+    outtextxy(x + 18, y + 8, section.title);
 
-void draw_help_panel(void) {
-    setfillcolor(HELP_PANEL_SHADOW);
-    solidroundrect(HELP_PANEL_X + 4, HELP_PANEL_Y + 5,
-                   HELP_PANEL_X + HELP_PANEL_W + 4, HELP_PANEL_Y + HELP_PANEL_H + 5, 20, 20);
+    help_set_font(16, false);
+    outtextxy(x + 18, y + 37, section.line1);
 
-    setfillcolor(HELP_PANEL);
-    solidroundrect(HELP_PANEL_X, HELP_PANEL_Y,
-                   HELP_PANEL_X + HELP_PANEL_W, HELP_PANEL_Y + HELP_PANEL_H, 20, 20);
-    setlinecolor(HELP_PANEL_BORDER);
-    roundrect(HELP_PANEL_X, HELP_PANEL_Y,
-              HELP_PANEL_X + HELP_PANEL_W, HELP_PANEL_Y + HELP_PANEL_H, 20, 20);
-}
-
-void draw_help_section(int bulletX, int textX, int y, const HelpSection& section) {
-    setfillcolor(HELP_GOLD);
-    solidcircle(bulletX, y + 12, 4);
-
-    help_text_left(textX, y, section.title, 21, HELP_GOLD, true);
-    help_text_left(textX, y + 31, section.line1, 16, HELP_TEXT);
-    help_text_left(textX, y + 57, section.line2, 15, HELP_MUTED);
+    help_set_font(15, false);
+    outtextxy(x + 18, y + 63, section.line2);
 }
 
 }  /* namespace */
 
-/* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
+/* 作用：刚进入本页时调用一次；本页没有 static 状态需要重置 */
 void help_page_enter(void) {
-    /* 本页没有 static 状态需要重置 */
 }
 
 /* 作用：每帧画本页界面并处理鼠标点击 */
 void help_page_draw(int dlt) {
     (void)dlt;
 
-    const int buttonX = 520, buttonY = 624, buttonW = 240, buttonH = 50;
+    const int buttonX = 520, buttonY = 652, buttonW = 240, buttonH = 48;
     int mouseX = -1;
     int mouseY = -1;
     bool clickedBack = false;
@@ -186,42 +140,37 @@ void help_page_draw(int dlt) {
                       mouseX >= buttonX && mouseX <= buttonX + buttonW &&
                       mouseY >= buttonY && mouseY <= buttonY + buttonH);
 
-    draw_help_background();
+    /* 纯黑背景 */
+    setfillcolor(HELP_BLACK);
+    solidrectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
 
-    help_text_center(WINDOW_WIDTH / 2, 26, L"玩法说明", 42, HELP_GOLD, true);
-    help_text_center(WINDOW_WIDTH / 2, 82, L"肉鸽小游戏 · 操作与规则", 16, HELP_MUTED);
-
-    draw_help_panel();
+    /* 白色标题，和主菜单标题同一套字体、同一套黑白 */
+    help_text_center(WINDOW_WIDTH / 2, 28, L"玩法说明", 64, HELP_WHITE, true);
 
     for (int i = 0; i < 4; i++) {
-        int y = HELP_ROW_START_Y + i * HELP_ROW_HEIGHT;
-        draw_help_section(HELP_LEFT_BULLET_X, HELP_LEFT_TEXT_X, y, kLeftSections[i]);
-        draw_help_section(HELP_RIGHT_BULLET_X, HELP_RIGHT_TEXT_X, y, kRightSections[i]);
+        int leftX = HELP_CARD_X0;
+        int rightX = HELP_CARD_X0 + HELP_CARD_W + HELP_CARD_GAP_X;
+        int y = HELP_CARD_Y0 + i * (HELP_CARD_H + HELP_CARD_GAP_Y);
+        draw_help_card(leftX, y, kLeftSections[i]);
+        draw_help_card(rightX, y, kRightSections[i]);
     }
 
-    /* 返回主菜单按钮 */
-    setfillcolor(hoverBack ? HELP_GOLD_HOVER : HELP_GOLD);
-    solidroundrect(buttonX, buttonY, buttonX + buttonW, buttonY + buttonH, 10, 10);
-    setlinecolor(HELP_GOLD);
-    roundrect(buttonX, buttonY, buttonX + buttonW, buttonY + buttonH, 10, 10);
-    help_set_font(20, true);
-    settextcolor(HELP_DARK_TEXT);
+    /* 返回主菜单按钮：白底黑字 */
+    setfillcolor(hoverBack ? HELP_HOVER : HELP_WHITE);
+    solidrectangle(buttonX, buttonY, buttonX + buttonW, buttonY + buttonH);
+    help_set_font(24, false);
+    settextcolor(HELP_BLACK);
     outtextxy(buttonX + (buttonW - textwidth(L"返回主菜单")) / 2,
               buttonY + (buttonH - textheight(L"返回主菜单")) / 2,
               L"返回主菜单");
 
-    wchar_t footer[64];
-    swprintf_s(footer, 64, L"版本 %ls · 完整规则以游戏内为准", GAME_VERSION);
-    help_text_center(WINDOW_WIDTH / 2, 697, footer, 12, HELP_MUTED);
-
     if (clickedBack) {
         audio_play_sfx("res/sounds/click.wav");
-        /* 离开前恢复普通字重，避免字体状态影响主菜单 */
-        settextstyle(20, 0, L"微软雅黑", 0, 0, FW_NORMAL, false, false, false);
+        help_set_font(20, false);
         view_goto(PAGE_MAIN_MENU);
         return;
     }
 
-    /* 本页用了粗体，帧末也恢复普通字重；下一页自己会重新设置字体 */
-    settextstyle(20, 0, L"微软雅黑", 0, 0, FW_NORMAL, false, false, false);
+    /* 本页用过粗体，帧末恢复普通字重，避免影响主菜单字体 */
+    help_set_font(20, false);
 }
