@@ -103,6 +103,7 @@ static void initShopItems(void) {
 
 }
 
+
 static struct TutorialStepDef g_tutorialSteps[MAX_TUTORIAL_STEPS];
 static int g_tutorialCount = 0;
 
