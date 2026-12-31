@@ -12,6 +12,21 @@
 #include "../../controller/GameFlow.h"
 #include "../../utils/Audio.h"
 
+void utf8_to_wide(const char* src, wchar_t* dst, int dstSize) {
+    if (dst == NULL || dstSize <= 0) {
+        return;
+    }
+    dst[0] = 0;
+    if (src == NULL) {
+        return;
+    }
+    if (MultiByteToWideChar(CP_UTF8, 0, src, -1, dst, dstSize) == 0) {
+        dst[0] = 0;
+    }
+    dst[dstSize - 1] = 0;
+}
+
+
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
 /* 用到的参数/数据：无参数；本页没有 static 状态需要重置
 */
@@ -31,4 +46,63 @@ void team_page_draw(int dlt) {
        （成员名单以后填在代码里，或者用 data_get_team_member 从团队表读）。
     2. 画「返回主菜单」按钮，鼠标左键点击 → view_goto(PAGE_MAIN_MENU)。
     */
+    int screenW = WINDOW_WIDTH;
+    int screenH = WINDOW_HEIGHT;
+    wchar_t buf[192];
+    wchar_t mName[MAX_NAME_LEN * 2];
+    wchar_t mDuty[MAX_TEXT_LEN * 2];
+
+    setfillcolor(BLACK);
+    solidrectangle(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+    setbkmode(TRANSPARENT);
+
+
+    settextstyle(56, 0, _T("微软雅黑"));
+    settextcolor(0xFFFFFF);
+    outtextxy(WINDOW_WIDTH / 2 - textwidth(L"团队介绍") / 2, 80, L"团队介绍");
+
+    settextstyle(26, 0, _T("微软雅黑"));
+    settextcolor(0xFFFFFF);
+    outtextxy(WINDOW_WIDTH / 2 - textwidth(L"制作成员与分工") / 2, 220, L"制作成员与分工");
+
+
+    int count = data_team_count();
+    for (int i = 0; i < count; i++) {
+        const struct TeamMemberDef* m = NULL;
+        m = data_get_team_member(i);
+        if (m == NULL) continue;
+
+        utf8_to_wide(m->name, mName, MAX_NAME_LEN * 2);
+        utf8_to_wide(m->duty, mDuty, MAX_TEXT_LEN * 2);
+        swprintf_s(buf, 192, L"%s：%s", mName, mDuty);
+
+        settextcolor(0xFFFFFF);
+        settextstyle(22, 0, _T("微软雅黑"));
+        outtextxy(WINDOW_WIDTH / 2 - textwidth(buf) / 2, 275 + i * 38, buf);
+    }
+
+    settextstyle(22, 0, _T("微软雅黑"));
+    settextcolor(0xB4B4B4);
+    outtextxy(WINDOW_WIDTH - textwidth(GAME_VERSION) - 30,
+        WINDOW_HEIGHT - textheight(GAME_VERSION) - 20,
+        GAME_VERSION);
+
+    int btnX = WINDOW_WIDTH / 2 - 100;
+    int btnY = 630;
+    setfillcolor(0xFFFFFF);
+    solidrectangle(btnX, btnY, btnX + 200, btnY + 50);
+    setlinecolor(0xFFFFFF);
+    rectangle(btnX, btnY, btnX + 200, btnY + 50);
+    settextstyle(24, 0, _T("微软雅黑"));
+    settextcolor(0x000000);
+    const wchar_t* label = L"返回主菜单";
+    outtextxy(btnX + (200 - textwidth(label)) / 2, btnY + (50 - textheight(label)) / 2, label);
+
+
+    ExMessage msg;
+    while (peekmessage(&msg, EX_MOUSE)) {
+        if (msg.message == WM_LBUTTONDOWN && msg.x > btnX && msg.x < btnX + 200 && msg.y > btnY && msg.y < btnY + 50) {
+            view_goto(PAGE_MAIN_MENU);
+        }
+    }
 }

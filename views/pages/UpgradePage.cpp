@@ -1,8 +1,5 @@
-/**
- * 文件作用：升级页：显示三张强化卡，用鼠标点卡片三选一（没有刷新，也没有跳过）。
- */
-
 #include <stdio.h>
+#include <windows.h>
 #include <easyx.h>
 #include "../Pages.h"
 #include "../View.h"
@@ -12,26 +9,107 @@
 #include "../../controller/GameFlow.h"
 #include "../../utils/Audio.h"
 
-/* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
-/* 用到的参数/数据：无参数；本页没有 static 状态需要重置
-*/
 void upgrade_page_enter(void) {
-    /* 这一页没有自己的状态要重置 */
+    runtimeData.game.upgrade.selectedIndex = 0;
 }
 
-/* 作用：每帧画本页界面并处理鼠标点击 */
-/* 用到的参数/数据：参数 dlt；读 runtimeData.game.upgrade.cardIds / selectedIndex、runtimeData.game.player.gold、runtimeData.game.phase
-   要用的函数/取数接口：data_get_upgrade(cardId)、flow_select_upgrade(cardIndex)、view_goto(PAGE_TUTORIAL / BATTLE / SHOP / VICTORY)、audio_play_sfx、peekmessage、EasyX 绘制函数
-   用到的宏/枚举：UPGRADE_CARD_COUNT、MAX_NAME_LEN、MAX_TEXT_LEN、PHASE_TUTORIAL / BATTLE / SHOP / VICTORY
-*/
 void upgrade_page_draw(int dlt) {
-    (void)dlt;  /* 这一页暂时用不到帧间隔，先忽略，避免编译警告 */
-    /* TODO 以后要做：
-    1. 从 runtimeData.game.upgrade.cardIds 读 3 张卡的编号，用 data_get_upgrade 查名字和说明；
-       用 solidrectangle / rectangle 画三张卡，用 outtextxy 写名字、说明和当前金币数；
-       只画 3 张卡，不要画刷新按钮，也不要画跳过按钮（升级只能三选一）。
-    2. 鼠标左键点击某张卡的「选择」按钮 → flow_select_upgrade(卡片下标 0~2)。
-    3. 操作完看 runtimeData.game.phase 跳页：
-       PHASE_TUTORIAL → PAGE_TUTORIAL；PHASE_BATTLE → PAGE_BATTLE；PHASE_SHOP → PAGE_SHOP；PHASE_VICTORY → PAGE_VICTORY。
-    */
+    (void)dlt;
+    struct GameState* state = &runtimeData.game;
+
+    settextcolor(RGB(0, 0, 0));
+    settextstyle(32, 0, L"微软雅黑");
+    const wchar_t* title = L"选择强化";
+    outtextxy((WINDOW_WIDTH - textwidth(title)) / 2, 30, title);
+
+    wchar_t info[128];
+    swprintf_s(info, 128, L"还有 %d 次强化未选    金币：%d",
+               state->pendingUpgrades, state->player.gold);
+    settextstyle(22, 0, L"微软雅黑");
+    outtextxy((WINDOW_WIDTH - textwidth(info)) / 2, 85, info);
+
+    int cardWidth = 330;
+    int cardTop = 150;
+    int cardBottom = 620;
+    int cardLeft[UPGRADE_CARD_COUNT] = { 110, 475, 840 };
+    int cardValid[UPGRADE_CARD_COUNT] = { 0, 0, 0 };
+
+    for (int i = 0; i < UPGRADE_CARD_COUNT; ++i) {
+        int left = cardLeft[i];
+        int right = left + cardWidth;
+        int cardId = state->upgrade.cardIds[i];
+        const struct UpgradeCardDef* card = data_get_upgrade(cardId);
+
+        setlinecolor(RGB(0, 0, 0));
+        rectangle(left, cardTop, right, cardBottom);
+
+        if (card == 0) {
+            settextcolor(RGB(0, 0, 0));
+            settextstyle(24, 0, L"微软雅黑");
+            const wchar_t* emptyText = L"这张卡为空";
+            outtextxy(left + (cardWidth - textwidth(emptyText)) / 2, cardTop + 200, emptyText);
+            continue;
+        }
+
+        cardValid[i] = 1;
+
+        settextcolor(RGB(0, 0, 0));
+
+        wchar_t nameText[64];
+        nameText[0] = L'\0';
+        MultiByteToWideChar(CP_UTF8, 0, card->name, -1, nameText, 64);
+        nameText[63] = L'\0';
+        settextstyle(26, 0, L"微软雅黑");
+        outtextxy(left + 20, cardTop + 25, nameText);
+
+        wchar_t descText[320];
+        descText[0] = L'\0';
+        MultiByteToWideChar(CP_UTF8, 0, card->desc, -1, descText, 320);
+        descText[319] = L'\0';
+        settextstyle(20, 0, L"微软雅黑");
+        RECT descRect = { left + 20, cardTop + 80, right - 20, cardBottom - 110 };
+        drawtext(descText, &descRect, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
+
+        int btnLeft = left + 90;
+        int btnTop = cardBottom - 85;
+        int btnRight = right - 90;
+        int btnBottom = cardBottom - 35;
+        rectangle(btnLeft, btnTop, btnRight, btnBottom);
+        const wchar_t* pickText = L"选择";
+        settextstyle(24, 0, L"微软雅黑");
+        outtextxy(btnLeft + (btnRight - btnLeft - textwidth(pickText)) / 2,
+                  btnTop + (btnBottom - btnTop - textheight(pickText)) / 2, pickText);
+    }
+
+    ExMessage msg;
+    while (peekmessage(&msg, EX_MOUSE)) {
+        if (msg.message != WM_LBUTTONDOWN) {
+            continue;
+        }
+        for (int i = 0; i < UPGRADE_CARD_COUNT; ++i) {
+            if (!cardValid[i]) {
+                continue;
+            }
+            int left = cardLeft[i];
+            int right = left + cardWidth;
+            int btnLeft = left + 90;
+            int btnTop = cardBottom - 85;
+            int btnRight = right - 90;
+            int btnBottom = cardBottom - 35;
+            if (msg.x >= btnLeft && msg.x <= btnRight && msg.y >= btnTop && msg.y <= btnBottom) {
+                audio_play_sfx("res/sounds/click.wav");
+                flow_select_upgrade(i);
+                if (state->phase == PHASE_TUTORIAL) {
+                    view_goto(PAGE_TUTORIAL);
+                } else if (state->phase == PHASE_BATTLE) {
+                    view_goto(PAGE_BATTLE);
+                } else if (state->phase == PHASE_SHOP) {
+                    view_goto(PAGE_SHOP);
+                } else if (state->phase == PHASE_VICTORY) {
+                    view_goto(PAGE_VICTORY);
+                }
+                return;
+            }
+        }
+    }
 }

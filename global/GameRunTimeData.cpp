@@ -1,4 +1,4 @@
-/**
+    /**
  * 文件作用：全局共用数据 runtimeData 的定义，以及“启动清零、请求退出”两个小函数。
  */
 
@@ -15,12 +15,12 @@ struct GameRunTimeData runtimeData;
    用到的宏/枚举：PAGE_NONE（View.h）
 */
 void game_runtime_init(void) {
-    
+    memset(&runtimeData, 0, sizeof(runtimeData));
 }
 
 /* 作用：请求退出游戏，只把退出标志设成 1 */
 /* 用到的参数/数据：无参数；写 runtimeData.isExit = 1
 */
 void game_runtime_request_exit(void) {
-    
+    runtimeData.isExit = 1;
 }

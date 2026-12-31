@@ -11,7 +11,7 @@
 #include "../../controller/GameFlow.h"
 #include "../../utils/Audio.h"
 
-/* 退出确认弹窗开着吗：1 打开，0 关闭 */
+ /* 退出确认弹窗开着吗：1 打开，0 关闭 */
 static int exitDialogVisible = 0;
 
 /* 作用：刚进入本页时调用一次，把本页状态恢复成初始值 */
@@ -19,6 +19,7 @@ static int exitDialogVisible = 0;
 */
 void main_menu_page_enter(void) {
     /* TODO: 把 exitDialogVisible 重置为 0（关闭退出确认弹窗） */
+    exitDialogVisible = 0;
 }
 
 /* 作用：每帧画本页界面并处理鼠标点击 */
@@ -44,4 +45,100 @@ void main_menu_page_draw(int dlt) {
     5. 弹窗打开时只处理弹窗里的鼠标点击：
        点「确定」→ game_runtime_request_exit()；点「取消」→ exitDialogVisible = 0。
     */
+    int screenW = WINDOW_WIDTH;
+    int screenH = WINDOW_HEIGHT;
+    int dialogLeft = screenW / 4;
+    int dialogTop = screenH / 4;
+    int dialogRight = screenW / 4 * 3;
+    int dialogBottom = screenH / 4 * 3;
+    int confirmLeft = screenW / 2 - 300;
+    int confirmRight = screenW / 2 - 100;
+    int cancelLeft = screenW / 2 + 100;
+    int cancelRight = screenW / 2 + 300;
+    int dialogButtonTop = dialogBottom - 110;
+    int dialogButtonBottom = dialogBottom - 40;
+    setfillcolor(BLACK);
+    solidrectangle(0, 0, screenW, screenH);
+    setbkmode(TRANSPARENT);
+    settextstyle(24, 0, _T("微软雅黑"), 0, 0, FW_NORMAL, false, false, false);
+    settextcolor(WHITE);
+    settextstyle(192, 0, _T("微软雅黑"));
+    int textW = textwidth(L"肉鸽游戏");
+    int x = 0 + (screenW - textW) / 2;
+    outtextxy(x, 50, L"肉鸽游戏");
+    settextstyle(32, 0, _T("微软雅黑"));
+    outtextxy(screenW - 150, screenH - 50, L"dev1.0.0");
+    setfillcolor(WHITE);
+    solidrectangle(x + 96, 300, 850, 360);
+    solidrectangle(x + 96, 380, 850, 440);
+    solidrectangle(x + 96, 460, 850, 520);
+    solidrectangle(x + 96, 540, 850, 600);
+    solidrectangle(x + 96, 620, 850, 680);
+    settextstyle(48, 0, _T("微软雅黑"));
+    settextcolor(BLACK);
+    outtextxy(x + 128, 300, L"开始游戏");
+    outtextxy(x + 128, 380, L"设置");
+    outtextxy(x + 128, 460, L"玩法说明");
+    outtextxy(x + 128, 540, L"团队介绍");
+    outtextxy(x + 128, 620, L"退出游戏");
+    if (exitDialogVisible) {
+        setfillcolor(BLACK);
+        solidrectangle(0, 0, screenW, screenH);
+        setfillcolor(WHITE);
+        solidrectangle(dialogLeft, dialogTop, dialogRight, dialogBottom);
+        settextstyle(48, 0, _T("微软雅黑"));
+        settextcolor(BLACK);
+        const wchar_t* dialogTitle = L"确认退出游戏？";
+        outtextxy((screenW - textwidth(dialogTitle)) / 2, dialogTop + 85, dialogTitle);
+        settextcolor(WHITE);
+        setfillcolor(BLACK);
+        solidrectangle(confirmLeft, dialogButtonTop, confirmRight, dialogButtonBottom);
+        solidrectangle(cancelLeft, dialogButtonTop, cancelRight, dialogButtonBottom);
+        outtextxy(confirmLeft + (confirmRight - confirmLeft - textwidth(L"确定")) / 2,
+            dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"确定")) / 2,
+            L"确定");
+        outtextxy(cancelLeft + (cancelRight - cancelLeft - textwidth(L"取消")) / 2,
+            dialogButtonTop + (dialogButtonBottom - dialogButtonTop - textheight(L"取消")) / 2,
+            L"取消");
+    }
+
+    ExMessage msg;
+    while (peekmessage(&msg, EX_MOUSE)) {
+        if (msg.message != WM_LBUTTONDOWN) {
+            continue;
+        }
+        if (exitDialogVisible) {
+            if (msg.x > confirmLeft && msg.x < confirmRight &&
+                msg.y > dialogButtonTop && msg.y < dialogButtonBottom) {
+                game_runtime_request_exit();
+            }
+            else if (msg.x > cancelLeft && msg.x < cancelRight &&
+                msg.y > dialogButtonTop && msg.y < dialogButtonBottom) {
+                exitDialogVisible = 0;
+            }
+            continue;
+        }
+
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 300 && msg.y < 360) {
+            view_goto(PAGE_PLAYER_MODE);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 380 && msg.y < 440) {
+            runtimeData.settingsOrigin = 0;
+            view_goto(PAGE_SETTINGS);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 460 && msg.y < 520) {
+            view_goto(PAGE_HELP);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 540 && msg.y < 600) {
+            view_goto(PAGE_TEAM);
+            return;
+        }
+        if (msg.x > x + 96 && msg.x < 850 && msg.y > 620 && msg.y < 680) {
+            exitDialogVisible = 1;
+            return;
+        }
+    }
 }

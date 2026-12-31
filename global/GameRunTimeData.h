@@ -26,7 +26,7 @@ struct GameRunTimeData {
 extern struct GameRunTimeData runtimeData;
 
 /*
-    负责人：
+    负责人：tutu
     作用：启动时把共用数据全部清零，并把页面设成“没有页面”。
     怎么用：GameCore.cpp 启动时调用一次。
     参数：无。
@@ -35,7 +35,7 @@ extern struct GameRunTimeData runtimeData;
 void game_runtime_init(void);
 
 /*
-    负责人：
+    负责人：tutu
     作用：请求退出游戏：只把 isExit 设成 1。
     怎么用：点窗口右上角 X 或退出弹窗点“确定”时调用。
     参数：无。

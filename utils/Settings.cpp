@@ -1,48 +1,94 @@
-/**
- * æ–‡ä»¶ä½œç”¨ï¼šè®¾ç½®è¯»å†™çš„å®ç°ï¼šé»˜è®¤å€¼å·²ç»å†™å¥½ï¼Œè¯»å–/ä¿å­˜æ–‡ä»¶çš„éƒ¨åˆ†å…ˆå ä½ï¼Œä»¥åæŒ‰ TODO è¡¥ã€‚
- */
-
+/*
+*ÎÄ¼ş×÷ÓÃ£ºÉèÖÃ¶ÁĞ´µÄÊµÏÖ£¬Ä¬ÈÏÖµÒÑ¾­Ğ´ºÃ£¬¶ÁÈ¡/±£´æÎÄ¼şµÄ²¿·ÖÏÈÕ¼Î»£¬ÒÔºó°´ TODO ²¹¡£*/
 #include <stdio.h>
-#include <string.h>
 #include "Settings.h"
+#include <string.h>
 
-/* ä½œç”¨ï¼šæŠŠæ‰€æœ‰è®¾ç½®æ¢å¤æˆé»˜è®¤å€¼ */
-/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° settingsï¼›å†™ SettingsData.musicOn / musicVolume / sfxOn / sfxVolume
-   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šé»˜è®¤å€¼ï¼šéŸ³ä¹å¼€ 50ã€éŸ³æ•ˆå¼€ 50
+/*
+×÷ÓÃ£º°ÑËùÓĞÉèÖÃ»Ö¸´³ÉÄ¬ÈÏÖµ£¨ÒôÀÖ¿ª¡¢ÒôÁ¿ 50£¬ÒôĞ§¿ª¡¢ÒôÁ¿ 50£©¡£
+ÓÃµ½µÄº¯Êı/Êı¾İ£º²ÎÊı settings£»Ğ´ SettingsData ËÄ¸ö×Ö¶Î
+ÓÃµ½µÄºê/Ã¶¾Ù£ºÄ¬ÈÏÖµ ÒôÀÖ¿ª 50¡¢ÒôĞ§¿ª 50
 */
-void settings_reset_default(struct SettingsData* settings) {
-    if (settings == 0) {
+void settings_reset_default(struct SettingsData* settings)
+{
+    if (settings == NULL)
+    {
         return;
     }
     settings->musicOn = 1;
     settings->musicVolume = 50;
     settings->sfxOn = 1;
     settings->sfxVolume = 50;
+    return;
 }
 
-/* ä½œç”¨ï¼šè¯»å–è®¾ç½®æ–‡ä»¶ï¼ˆç°åœ¨å…ˆç”¨é»˜è®¤å€¼å ä½ï¼Œä»¥åè¡¥è¯»æ–‡ä»¶ï¼‰ */
-/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° settingsï¼›è¯» SettingsData å››ä¸ªå­—æ®µ
-   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šsettings_reset_defaultã€fopen / fread / fcloseï¼ˆstdio.hï¼‰
-   ç”¨åˆ°çš„å®/æšä¸¾ï¼šSETTINGS_FILE_PATHï¼ˆ"settings.cfg"ï¼‰
+/*
+×÷ÓÃ£º¶ÁÈ¡ÉèÖÃÎÄ¼ş£¨ÏÖÔÚÏÈÓÃÄ¬ÈÏÖµÕ¼Î»£¬ÒÔºó²¹¶ÁÎÄ¼ş£©
+ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı settings£»¶Á SettingsData ËÄ¸ö×Ö¶Î
+ÓÃµ½µÄº¯Êı/È¡Êı½Ó¿Ú£ºsettings_reset_default¡¢fopen / fread / fclose (stdio.h)
+ÓÃµ½µÄºê/Ã¶¾Ù£ºSETTINGS_FILE_PATH ("settings.cfg")
+TODO: ÒÔºóÓÃ fopen/fread ¶Á settings.cfg£¬²¢¼ì²éÊıÖµ·¶Î§£»¶ÁÊ§°Ü¾Í±£ÁôÄ¬ÈÏÖµ²¢·µ»Ø 0
 */
-int settings_load(struct SettingsData* settings) {
-    if (settings == 0) {
+int settings_load(struct SettingsData* settings)
+{
+    if (settings == NULL)
+    {
         return 0;
     }
-    settings_reset_default(settings);
-    /* TODO: ä»¥åç”¨ fopen/fread è¯» settings.cfgï¼Œå¹¶æ£€æŸ¥æ•°å€¼èŒƒå›´ï¼›è¯»å¤±è´¥å°±ä¿ç•™é»˜è®¤å€¼å¹¶è¿”å› 0 */
-    return 0;
+    FILE* fp = NULL;
+    if (fopen_s(&fp, SETTINGS_FILE_PATH, "rb") != 0 || fp == NULL)
+    {
+        settings_reset_default(settings);
+        return 0;
+    }
+
+    struct SettingsData temp;
+    size_t readLen = fread(&temp, sizeof(struct SettingsData), 1, fp);
+    fclose(fp);
+
+    if (readLen != 1)
+    {
+        settings_reset_default(settings);
+        return 0;
+    }
+
+    if (temp.musicOn < 0 || temp.musicOn > 1 ||temp.sfxOn < 0 || temp.sfxOn > 1 ||
+        temp.musicVolume < 0 || temp.musicVolume > 100 ||
+        temp.sfxVolume < 0 || temp.sfxVolume > 100)
+    {
+        settings_reset_default(settings);
+        return 0;
+    }
+
+    *settings = temp;
+    return 1;
 }
 
-/* ä½œç”¨ï¼šä¿å­˜è®¾ç½®åˆ°æ–‡ä»¶ï¼ˆç°åœ¨è¿˜æ˜¯ç©ºå£³ï¼Œä»¥åè¡¥å†™æ–‡ä»¶ï¼‰ */
-/* ç”¨åˆ°çš„å‚æ•°/æ•°æ®ï¼šå‚æ•° settingsï¼›è¯» SettingsData.musicOn / musicVolume / sfxOn / sfxVolume
-   è¦ç”¨çš„å‡½æ•°/å–æ•°æ¥å£ï¼šfopen / fwrite / fcloseï¼ˆstdio.hï¼‰
-   ç”¨åˆ°çš„å®/æšä¸¾ï¼šSETTINGS_FILE_PATHï¼ˆ"settings.cfg"ï¼‰
+/*
+×÷ÓÃ£º±£´æÉèÖÃµ½ÎÄ¼ş£¨ÏÖÔÚ»¹ÊÇ¿Õ£¬ÒÔºó²¹Ğ´ÎÄ¼ş£©
+ÓÃµ½µÄ²ÎÊı/Êı¾İ£º²ÎÊı settings£»¶Á SettingsData ËÄ¸ö×Ö¶Î
+ÓÃµ½µÄº¯Êı/È¡Êı½Ó¿Ú£ºfopen / fwrite / fclose (stdio.h)
+ÓÃµ½µÄºê/Ã¶¾Ù£ºSETTINGS_FILE_PATH ("settings.cfg")
+TODO: ÒÔºóÓÃ fopen/fwrite °ÑÉèÖÃĞ´½ø settings.cfg£»³É¹¦·µ»Ø 1
 */
-int settings_save(const struct SettingsData* settings) {
-    if (settings == 0) {
+int settings_save(const struct SettingsData* settings)
+{
+    if (settings == 0)
+    {
         return 0;
     }
-    /* TODO: ä»¥åç”¨ fopen/fwrite æŠŠè®¾ç½®å†™è¿› settings.cfgï¼›æˆåŠŸè¿”å› 1 */
-    return 0;
+    FILE* fp = NULL;
+    if (fopen_s(&fp, SETTINGS_FILE_PATH, "wb") != 0 || fp == NULL) {
+        return 0;
+    }
+
+    size_t writeLen = fwrite(settings, sizeof(struct SettingsData), 1, fp);
+    fclose(fp);
+
+    if (writeLen == 1) {
+        return 1;
+    }
+    else {
+        return 0;
+    }
 }

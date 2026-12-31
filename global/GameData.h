@@ -6,6 +6,11 @@
 
 #include "Const.h"
 
+/*----------- boss冲撞状态-------------- */
+#define BOSS_DASH_SPEED 400.0f              /* Boss 冲撞速度（像素/秒） */
+#define BOSS_DASH_COOLDOWN_MS 3000          /* Boss 冲撞冷却时间（毫秒） */
+#define BOSS_DASH_DAMAGE 20                /* Boss 冲撞伤害 */
+#define BOSS_DASH_DURATION_MS 500          /* Boss 冲撞持续时间（毫秒） */
 
 /* ---------- 每张表最多放几条 ---------- */
 #define MAX_CHARACTERS 3            /* 角色最多 3 个 */
@@ -86,7 +91,16 @@ struct EnemyDef {
     int isBoss;                     /* 1 是 Boss；0 是普通敌人 */
     char desc[MAX_TEXT_LEN];        /* 敌人说明 */
 };
-
+/*boss冲刺的行为状态记录*/
+struct bossdash {
+    float dashSpeed;                /*冲刺速度*/
+    int dashDurationMs;             /*冲刺持续时间*/
+    int cooldownMs;                 /*冷却时间*/
+    int isDashing;                  /*是否在冲刺*/
+    int exdamage;                   /*额外伤害*/
+	float dashDirX;                   /*冲刺方向X*/
+	float dashDirY;                   /*冲刺方向Y*/
+};
 /* 关卡配置 */
 struct LevelDef {
     int id;                         /* 关卡编号：0 教程关，1~10 正式关 */
@@ -99,14 +113,16 @@ struct LevelDef {
     int totalWaves;                 /* 普通关一共刷多少波怪：刷完所有波次且场上敌人全清可提前过关；教程关和 Boss 关填 0 */
 };
 
-/* 强化卡配置 */struct UpgradeCardDef { 
-    int id;                         /* 强化卡编号 */    
-    char name[MAX_NAME_LEN];        /* 卡片名字 */    
-    int weight;                     /* 抽卡权重：越大越容易抽到 */    
-    int effect;                     /* 效果类型，取值见 enum UpgradeEffect */    
-    int value;                      /* 效果数值（% 还是点数看 effect） */    
-    int rarity;                     /* 稀有度：0 普通，1 稀有，2 史诗 */    
-    char desc[MAX_TEXT_LEN];        /* 效果说明 */ };
+/* 强化卡配置 */
+struct UpgradeCardDef {
+    int id;                         /* 强化卡编号 */
+    char name[MAX_NAME_LEN];        /* 卡片名字 */
+    int weight;                     /* 抽卡权重：越大越容易抽到 */
+    int effect;                     /* 效果类型，取值见 enum UpgradeEffect */
+    int value;                      /* 效果数值（% 还是点数看 effect） */
+    int rarity;                     /* 稀有度：0 普通，1 稀有，2 史诗 */
+    char desc[MAX_TEXT_LEN];        /* 效果说明 */
+};
 
 /* 商店商品配置（买完直接生效，不放进背包；每件限购一次，买完由 ShopState.sold 标成「已售空」） */
 struct ShopItemDef {
@@ -130,7 +146,7 @@ struct TutorialStepDef {
 struct StoryLineDef {
     int storyId;                    /* 剧情编号：0 开场，1 胜利，2 失败 */
     char speaker[MAX_NAME_LEN];     /* 说话人（可以留空） */
-    char text[MAX_TEXT_LEN];        /* 台词内容 */
+    char text[MAX_TEXT_LEN * 2];    /* 台词内容 */
 };
 
 /* 团队成员配置 */
@@ -159,6 +175,9 @@ const struct WeaponDef* data_get_weapon(int id);
 /* 敌人表：有几种敌人 / 按编号取敌人 */
 int data_enemy_count(void);
 const struct EnemyDef* data_get_enemy(int id);
+
+/*boss冲刺状态表*/
+struct bossdash* data_get_boss_dash_state(void);
 
 /* 关卡表：按编号取关卡（0 教程关，1~10 正式关），越界返回 NULL */
 const struct LevelDef* data_get_level(int level);

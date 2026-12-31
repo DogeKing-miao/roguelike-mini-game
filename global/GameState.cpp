@@ -25,7 +25,7 @@ void game_state_init(struct GameState* state) {
     state->characterId = 0;
     state->initWeaponId = 0;
     // 设置随机种子
-    rules_seed();
+    rules_seed(123);
 }
 
 /* 作用：把玩家和统计复制一份存进 levelStart */
