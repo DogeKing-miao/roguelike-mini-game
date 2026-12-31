@@ -68,12 +68,19 @@ static void game_core_end(void) {
    用到的宏/枚举：PAGE_NONE、HEARTBEAT_MS、WINDOW_WIDTH、WINDOW_HEIGHT
 */
 void game_core_start(enum PageId initial_page) {
-    /* 本轮只接数据初始化和随机种子；声音/设置不在本轮范围。 */
+    struct SettingsData startupSettings;
+
     if (!data_init()) {
         MessageBoxW(NULL, L"配置表初始化失败，请检查 GameData.cpp 的数据表。", L"肉鸽小游戏", MB_OK | MB_ICONERROR);
         return;
     }
     rules_seed((unsigned int)GetTickCount64());
+
+    /* 声音初始化 + 读取设置；Audio 即使还是空实现，这里也不会崩 */
+    audio_init();
+    settings_load(&startupSettings);
+    audio_set_enabled(startupSettings.musicOn, startupSettings.sfxOn);
+    audio_set_volume(startupSettings.musicVolume, startupSettings.sfxVolume);
 
     game_runtime_init();        /* 共用数据清零 */
     game_core_setup();          /* 开窗口 */
@@ -101,6 +108,6 @@ void game_core_start(enum PageId initial_page) {
         }
     }
 
-    /* 本轮不接声音，因此不调用 audio_shutdown()。 */
+    audio_shutdown();
     game_core_end();
 }
