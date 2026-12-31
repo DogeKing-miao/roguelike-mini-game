@@ -142,11 +142,9 @@ void flow_start_new_game(int characterId, int wantTutorial) {
     state->story.storyId = STORY_ID_OPENING;
     state->phase = PHASE_STORY_OPENING;
 
-    // StoryPage 的绘制和按钮接好后，把这里改成 true
-    const bool storyPageReady = false;
-    if (!storyPageReady || data_story_count(STORY_ID_OPENING) == 0)
+    // 没有开场台词时，直接走跳过剧情的流程
+    if (data_story_count(STORY_ID_OPENING) == 0)
     {
-        // 页面或台词还没准备好时，直接走跳过剧情的流程
         flow_story_skip();
     }
 }
@@ -240,39 +238,7 @@ void flow_update(int dlt) {
         return;
     }
 
-    // 胜利或失败时游戏已经结束，但剧情页仍然需要逐字显示台词
-    if (state->phase == PHASE_STORY_OPENING || runtimeData.currentPage == PAGE_STORY)
-    {
-        struct StoryState* story = &state->story;
-        if (story->finished)
-        {
-            return;
-        }
-
-        const struct StoryLineDef* line = data_get_story_line(story->storyId, story->lineIndex);
-        if (line == NULL)
-        {
-            return;
-        }
-
-        // 每 50 毫秒显示一个字，剩余时间留给下一帧
-        const int intervalMs = 50;
-        int charCount = flow_story_char_count(line);
-        story->charTimerMs += dlt;
-        while (story->charTimerMs >= intervalMs && story->charIndex < charCount)
-        {
-            story->charTimerMs -= intervalMs;
-            story->charIndex++;
-        }
-
-        // 打完本句后等待玩家点击继续，不自动翻页
-        if (story->charIndex == charCount)
-        {
-            story->charTimerMs = 0;
-        }
-        return;
-    }
-
+    // StoryPage 负责逐字显示和行末停顿，流程层不重复累计打字时间。
     if (state->finished) {
         return;
     }
@@ -580,6 +546,10 @@ void flow_restart_level(void) {
     //恢复本关开始时的存档
     game_state_restore_level_start(state);
 
+    // 各关开始时没有待选强化，重开时撤销本关获得的强化次数和旧结算标记
+    state->pendingUpgrades = 0;
+    state->result.valid = 0;
+
     //重新初始化当前关卡
     flow_begin_level(state->level, 0);
     //TODO: 重新生成第一波敌人，待确认波次计数的负责方
@@ -607,6 +577,33 @@ void flow_confirm_level_result(void) {
     struct GameState* state = &runtimeData.game;
     if (state->pendingUpgrades > 0)
     {
+        // 第一次进入强化页前，先按配置收集每张卡的权重
+        int cardCount = data_upgrade_count();
+        int weights[MAX_UPGRADES];
+        int totalWeight = 0;
+        for (int i = 0; i < cardCount; i++)
+        {
+            const struct UpgradeCardDef* card = data_get_upgrade(i);
+            weights[i] = 0;
+            if (card != NULL && card->weight > 0)
+            {
+                weights[i] = card->weight;
+                totalWeight += weights[i];
+            }
+        }
+
+        // 抽到的卡本轮不再参与抽取，保证三个选项不重复
+        for (int i = 0; i < UPGRADE_CARD_COUNT; i++)
+        {
+            int picked = rules_pick_weighted(weights, cardCount, totalWeight);
+            state->upgrade.cardIds[i] = picked;
+            if (picked >= 0)
+            {
+                totalWeight -= weights[picked];
+                weights[picked] = 0;
+            }
+        }
+
         //标记本次强化来自关卡结算
         state->upgrade.fromLevelEnd = 1;
         //游戏阶段切换到强化阶段
