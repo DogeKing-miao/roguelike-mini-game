@@ -99,23 +99,31 @@ static void play_file(
 
         winrt::com_ptr<IStream> file;
 
-        winrt::check_hresult(SHCreateStreamOnFileEx(
+        const HRESULT openResult = SHCreateStreamOnFileEx(
             path.c_str(),
             STGM_READ | STGM_SHARE_DENY_WRITE,
             0,
             FALSE,
             nullptr,
             file.put()
-        ));
+        );
+        if (FAILED(openResult)) {
+            OutputDebugStringW(L"[Audio] Cannot open audio file.\n");
+            return;
+        }
 
         IRandomAccessStream stream{ nullptr };
 
-        winrt::check_hresult(CreateRandomAccessStreamOverStream(
+        const HRESULT streamResult = CreateRandomAccessStreamOverStream(
             file.get(),
             BSOS_DEFAULT,
             winrt::guid_of<IRandomAccessStream>(),
             winrt::put_abi(stream)
-        ));
+        );
+        if (FAILED(streamResult)) {
+            OutputDebugStringW(L"[Audio] Cannot create audio stream.\n");
+            return;
+        }
 
         const auto source = MediaSource::CreateFromStream(stream, contentType);
 
