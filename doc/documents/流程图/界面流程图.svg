@@ -1,0 +1,401 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1100" viewBox="0 0 1760 1100" role="img" aria-labelledby="flowTitle flowDesc">
+  <title id="flowTitle">肉鸽小游戏 · 界面流程图（v1.0）</title>
+  <desc id="flowDesc">肉鸽小游戏 v1.0 的界面流转：主菜单、角色选择、剧情与教程选择、战斗、升级、商店、关卡结算、暂停、失败、胜利、设置、团队介绍及退出确认。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#455a64"/>
+    </marker>
+    <style>
+      text { font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; fill: #1f2937; }
+      .title { font-size: 30px; font-weight: 700; fill: #163b2d; }
+      .subtitle { font-size: 14px; fill: #607d8b; }
+      .count { font-size: 13px; fill: #607d8b; }
+      .page rect { fill: #eaf3fb; stroke: #4e7ea6; stroke-width: 2; rx: 10; }
+      .popup rect { fill: #fff6df; stroke: #c98b23; stroke-width: 2; stroke-dasharray: 8 5; rx: 10; }
+      .terminal rect { fill: #e8f5e9; stroke: #2e7d32; stroke-width: 2; rx: 22; }
+      .decision polygon { fill: #fff6df; stroke: #c98b23; stroke-width: 2; }
+      .connector circle { fill: #ffffff; stroke: #455a64; stroke-width: 2; }
+      .node-title { font-size: 16px; font-weight: 700; text-anchor: middle; }
+      .node-title-small { font-size: 14.5px; font-weight: 700; text-anchor: middle; }
+      .node-sub { font-size: 11px; fill: #5f6f78; text-anchor: middle; }
+      .q-title { font-size: 14px; font-weight: 600; text-anchor: middle; }
+      .connector text { font-size: 12px; font-weight: 700; text-anchor: middle; fill: #37474f; }
+      .edge { fill: none; stroke: #455a64; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .label { font-size: 11.5px; fill: #37474f; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .label-small { font-size: 10.5px; fill: #455a64; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+      .note { font-size: 11.5px; fill: #52616b; }
+      .legend-text { font-size: 12px; fill: #37474f; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1760" height="1100" fill="#ffffff"/>
+
+  <!-- 页头 -->
+  <g>
+    <text class="title" x="48" y="54">肉鸽小游戏 · 界面流程图</text>
+    <text class="subtitle" x="48" y="80">v1.0 界面流转（修改版） · 页面 / 弹窗 / 临时状态 / 判断</text>
+    <text class="count" x="1712" y="54" text-anchor="end">14 个界面 · 2 个确认弹窗</text>
+    <line x1="40" y1="94" x2="1720" y2="94" stroke="#dbe5dd" stroke-width="1.5"/>
+  </g>
+
+  <!-- 连线 -->
+  <g class="edges">
+    <!-- 启动到主菜单 -->
+    <path class="edge" d="M 610 140 L 610 165" marker-end="url(#arrow)"/>
+
+    <!-- P1 ↔ P2 -->
+    <path class="edge" d="M 560 243 L 560 285" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 670 285 L 670 243" marker-end="url(#arrow)"/>
+
+    <!-- P1 ↔ P3 / P14 / P13 -->
+    <path class="edge" d="M 440 182 L 330 175" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 440 210 L 330 238" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 440 230 L 400 230 L 400 329 L 340 329" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+    <!-- P2 -> P4 / Q3 -->
+    <path class="edge" d="M 610 347 L 610 370" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 760 316 L 820 316 L 820 505 L 720 505" marker-end="url(#arrow)"/>
+
+    <!-- P4 -> Q3 -->
+    <path class="edge" d="M 610 428 L 610 450" marker-end="url(#arrow)"/>
+
+    <!-- Q3 -> P5 / P6 -->
+    <path class="edge" d="M 500 505 L 420 505 L 420 515 L 330 515" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 610 560 L 610 600" marker-end="url(#arrow)"/>
+
+    <!-- P5 -> P6 -->
+    <path class="edge" d="M 300 532 L 375 532 L 375 640 L 460 640" marker-end="url(#arrow)"/>
+
+    <!-- P6 -> P10 -->
+    <path class="edge" d="M 460 655 L 400 655 L 400 714 L 340 714" marker-end="url(#arrow)"/>
+
+    <!-- P6 -> P9 / P11 / P7 -->
+    <path class="edge" d="M 760 634 L 880 634" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 610 676 L 610 820" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 720 676 L 720 790 L 940 790 L 940 885" marker-end="url(#arrow)"/>
+
+    <!-- P9 -> Q1 -->
+    <path class="edge" d="M 1010 668 L 1010 700 L 1120 700" marker-end="url(#arrow)"/>
+
+    <!-- Q1 -> P12 / Q2 -->
+    <path class="edge" d="M 1360 700 L 1430 700" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1240 750 L 1240 765" marker-end="url(#arrow)"/>
+
+    <!-- Q2 -> P7 / P8 -->
+    <path class="edge" d="M 1120 815 L 1060 815 L 1060 885" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1360 815 L 1515 815 L 1515 885" marker-end="url(#arrow)"/>
+
+    <!-- P7 -> P8 -->
+    <path class="edge" d="M 1110 917 L 1400 917" marker-end="url(#arrow)"/>
+
+    <!-- P7 升级后将仍有待处理升级时刷新下一组 -->
+    <path class="edge" d="M 1000 885 C 1000 860, 1030 860, 1030 885" marker-end="url(#arrow)"/>
+
+    <!-- P12 -> P1 连接符 -->
+    <path class="edge" d="M 1540 732 L 1540 744" marker-end="url(#arrow)"/>
+
+    <!-- P11 -> 连接符 P1 / P6 -->
+    <path class="edge" d="M 770 835 L 784 835" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 770 875 L 784 875" marker-end="url(#arrow)"/>
+
+    <!-- P7 -> 连接符 P6 -->
+    <path class="edge" d="M 880 917 L 856 917" marker-end="url(#arrow)"/>
+
+    <!-- P8 -> 连接符 P6 -->
+    <path class="edge" d="M 1630 917 L 1652 917" marker-end="url(#arrow)"/>
+
+    <!-- P10 -> 连接符 P6（继续 / 重开本关） -->
+    <path class="edge" d="M 340 745 L 394 745" marker-end="url(#arrow)"/>
+
+    <!-- P10 -> D2 / D2 -> P10 -->
+    <path class="edge" d="M 170 762 L 170 810" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 270 810 L 270 762" marker-end="url(#arrow)"/>
+
+    <!-- D2 -> 连接符 P1 -->
+    <path class="edge" d="M 340 842 L 374 842" marker-end="url(#arrow)"/>
+
+    <!-- P10 ↔ P13 -->
+    <path class="edge" d="M 100 343 L 58 343 L 58 722 L 90 722" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+    <!-- P1 -> D1 / D1 -> P1 / D1 -> E -->
+    <path class="edge" d="M 780 180 L 900 180" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 900 215 L 780 215" marker-end="url(#arrow)"/>
+    <path class="edge" d="M 1150 193 L 1300 193" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- 页面与弹窗节点 -->
+  <g class="nodes">
+    <!-- 启动 -->
+    <g id="S" class="node terminal">
+      <rect x="510" y="96" width="200" height="44"/>
+      <text class="node-title" x="610" y="124">S 启动</text>
+    </g>
+
+    <!-- P1 主菜单 -->
+    <g id="P1" class="node page">
+      <rect x="440" y="165" width="340" height="78"/>
+      <text class="node-title" x="610" y="190">P1 主菜单</text>
+      <text class="node-sub" x="610" y="208">开始游戏 · 设置 · 玩法说明</text>
+      <text class="node-sub" x="610" y="224">团队介绍 · 退出游戏</text>
+    </g>
+
+    <!-- P2 角色选择 -->
+    <g id="P2" class="node page">
+      <rect x="460" y="285" width="300" height="62"/>
+      <text class="node-title" x="610" y="310">P2 角色选择</text>
+      <text class="node-sub" x="610" y="331">角色卡 · 属性 · 开始 / 返回</text>
+    </g>
+
+    <!-- P3 玩法说明 -->
+    <g id="P3" class="node page">
+      <rect x="100" y="150" width="230" height="50"/>
+      <text class="node-title" x="215" y="172">P3 玩法说明</text>
+      <text class="node-sub" x="215" y="190">操作 · 自动攻击 · 通关条件</text>
+    </g>
+
+    <!-- P14 团队介绍 -->
+    <g id="P14" class="node page">
+      <rect x="100" y="213" width="230" height="50"/>
+      <text class="node-title" x="215" y="238">P14 团队介绍</text>
+      <text class="node-sub" x="215" y="256">名单 · 分工 · 致谢</text>
+    </g>
+
+    <!-- P13 设置 -->
+    <g id="P13" class="node page">
+      <rect x="100" y="300" width="240" height="58"/>
+      <text class="node-title" x="220" y="324">P13 设置</text>
+      <text class="node-sub" x="220" y="344">音乐 / 画面 / 操作</text>
+    </g>
+
+    <!-- P4 开场剧情 -->
+    <g id="P4" class="node page">
+      <rect x="480" y="370" width="260" height="58"/>
+      <text class="node-title" x="610" y="394">P4 开场剧情</text>
+      <text class="node-sub" x="610" y="413">分页显示 / 可跳过</text>
+    </g>
+
+    <!-- Q3 玩家选择是否进入教程关 -->
+    <g id="Q3" class="node decision">
+      <polygon points="610,450 720,505 610,560 500,505"/>
+      <text class="q-title" x="610" y="499">Q3 玩家是否</text>
+      <text class="q-title" x="610" y="518">进入教程关？</text>
+    </g>
+
+    <!-- P5 教程关 -->
+    <g id="P5" class="node page">
+      <rect x="100" y="470" width="230" height="62"/>
+      <text class="node-title" x="215" y="494">P5 教程关</text>
+      <text class="node-sub" x="215" y="516">完成 / Enter / Esc 跳过</text>
+    </g>
+
+    <!-- P6 战斗 -->
+    <g id="P6" class="node page">
+      <rect x="460" y="600" width="300" height="76"/>
+      <text class="node-title" x="610" y="625">P6 战斗</text>
+      <text class="node-sub" x="610" y="644">经验满 升级</text>
+      <text class="node-sub" x="610" y="661">生命≤0 失败 · 过关 结算</text>
+    </g>
+
+    <!-- P7 升级弹窗 -->
+    <g id="P7" class="node popup">
+      <rect x="880" y="885" width="230" height="64"/>
+      <text class="node-title" x="995" y="909">P7 升级（弹窗）</text>
+      <text class="node-sub" x="995" y="932">三选一 · 仍有升级则下一组</text>
+    </g>
+
+    <!-- P8 商店 -->
+    <g id="P8" class="node page">
+      <rect x="1400" y="885" width="230" height="64"/>
+      <text class="node-title" x="1515" y="909">P8 商店</text>
+      <text class="node-sub" x="1515" y="932">购买 · 升级 · 开始下一关</text>
+    </g>
+
+    <!-- P9 关卡结算 -->
+    <g id="P9" class="node page">
+      <rect x="880" y="600" width="260" height="68"/>
+      <text class="node-title" x="1010" y="625">P9 关卡结算</text>
+      <text class="node-sub" x="1010" y="645">第 N 关完成 / 继续</text>
+    </g>
+
+    <!-- P10 暂停 -->
+    <g id="P10" class="node popup">
+      <rect x="90" y="690" width="250" height="72"/>
+      <text class="node-title" x="215" y="713">P10 暂停</text>
+      <text class="node-sub" x="215" y="732">继续 / 重开本关 / 设置</text>
+      <text class="node-sub" x="215" y="748">返回主菜单</text>
+    </g>
+
+    <!-- P11 失败 -->
+    <g id="P11" class="node page">
+      <rect x="470" y="820" width="300" height="70"/>
+      <text class="node-title" x="620" y="844">P11 失败</text>
+      <text class="node-sub" x="620" y="862">返回 → 主菜单</text>
+      <text class="node-sub" x="620" y="878">再来一局 → 本关战斗</text>
+    </g>
+
+    <!-- P12 胜利 -->
+    <g id="P12" class="node page">
+      <rect x="1430" y="668" width="220" height="64"/>
+      <text class="node-title" x="1540" y="688">P12 胜利</text>
+      <text class="node-sub" x="1540" y="706">最终关 / 击败 Boss</text>
+      <text class="node-sub" x="1540" y="722">Enter / 返回 → 主菜单</text>
+    </g>
+
+    <!-- D1 退出确认 -->
+    <g id="D1" class="node popup">
+      <rect x="900" y="155" width="250" height="76"/>
+      <text class="node-title-small" x="1025" y="180">D1 退出确认（弹窗）</text>
+      <text class="node-sub" x="1025" y="200">确定 → 退出程序</text>
+      <text class="node-sub" x="1025" y="217">取消 / Esc → 主菜单</text>
+    </g>
+
+    <!-- D2 放弃本局确认 -->
+    <g id="D2" class="node popup">
+      <rect x="90" y="810" width="250" height="64"/>
+      <text class="node-title-small" x="215" y="835">D2 放弃本局确认（弹窗）</text>
+      <text class="node-sub" x="215" y="857">确定 → 主菜单 / 取消 → 暂停</text>
+    </g>
+
+    <!-- E 退出程序 -->
+    <g id="E" class="node terminal">
+      <rect x="1300" y="171" width="180" height="44"/>
+      <text class="node-title" x="1390" y="199">E 退出程序</text>
+    </g>
+
+    <!-- Q1 / Q2 -->
+    <g id="Q1" class="node decision">
+      <polygon points="1240,650 1360,700 1240,750 1120,700"/>
+      <text class="q-title" x="1240" y="694">Q1 是否最终关 /</text>
+      <text class="q-title" x="1240" y="713">Boss 关？</text>
+    </g>
+    <g id="Q2" class="node decision">
+      <polygon points="1240,765 1360,815 1240,865 1120,815"/>
+      <text class="q-title" x="1240" y="809">Q2 是否有待</text>
+      <text class="q-title" x="1240" y="828">处理升级？</text>
+    </g>
+  </g>
+
+  <!-- 连接符 -->
+  <g class="connectors">
+    <g class="connector">
+      <circle cx="390" cy="842" r="16"/>
+      <text x="390" y="847">P1</text>
+    </g>
+    <g class="connector">
+      <circle cx="410" cy="745" r="16"/>
+      <text x="410" y="750">P6</text>
+    </g>
+    <g class="connector">
+      <circle cx="840" cy="917" r="16"/>
+      <text x="840" y="922">P6</text>
+    </g>
+    <g class="connector">
+      <circle cx="800" cy="835" r="16"/>
+      <text x="800" y="840">P1</text>
+    </g>
+    <g class="connector">
+      <circle cx="800" cy="875" r="16"/>
+      <text x="800" y="880">P6</text>
+    </g>
+    <g class="connector">
+      <circle cx="1540" cy="760" r="16"/>
+      <text x="1540" y="765">P1</text>
+    </g>
+    <g class="connector">
+      <circle cx="1668" cy="917" r="16"/>
+      <text x="1668" y="922">P6</text>
+    </g>
+  </g>
+
+  <!-- 连线标签 -->
+  <g class="edge-labels">
+    <!-- P1↔P2 -->
+    <text class="label" x="552" y="268" text-anchor="end">开始游戏→P2</text>
+    <text class="label" x="678" y="268">返回→P1</text>
+
+    <!-- P1↔P3 / P14 / P13 -->
+    <text class="label" x="385" y="165" text-anchor="middle">玩法说明 / 返回</text>
+    <text class="label" x="385" y="205" text-anchor="middle">团队介绍 / 返回</text>
+    <text class="label" x="413" y="285" transform="rotate(-90 413 285)" text-anchor="middle">设置 / 返回</text>
+
+    <!-- P2 -> P4 / Q3 -->
+    <text class="label" x="622" y="363">有剧情→P4</text>
+    <text class="label" x="830" y="430">无剧情→Q3</text>
+
+    <!-- P4 -> Q3 -->
+    <text class="label" x="622" y="445">结束/跳过→Q3</text>
+
+    <!-- Q3 分支 -->
+    <text class="label" x="490" y="498" text-anchor="end">进入教程→P5</text>
+    <text class="label" x="622" y="585">跳过教程→P6</text>
+
+    <!-- P5 -> P6 -->
+    <text class="label" x="385" y="590">完成/跳过→P6</text>
+
+    <!-- P6 -> P10 -->
+    <text class="label" x="370" y="736" text-anchor="middle">继续/重开</text>
+
+    <!-- P6 -> P9 / P11 / P7 -->
+    <text class="label" x="820" y="625" text-anchor="middle">过关→P9</text>
+    <text class="label" x="622" y="750">生命≤0→P11</text>
+    <text class="label" x="850" y="780" text-anchor="middle">经验满→P7</text>
+
+    <!-- P9 -> Q1 -->
+    <text class="label" x="1060" y="692" text-anchor="middle">继续→Q1</text>
+
+    <!-- Q1 / Q2 -->
+    <text class="label" x="1372" y="690">是→P12</text>
+    <text class="label" x="1252" y="762">否→Q2</text>
+    <text class="label" x="1060" y="806" text-anchor="middle">是→P7</text>
+    <text class="label" x="1435" y="806" text-anchor="middle">否→P8</text>
+
+    <!-- P7 / P8 -->
+    <text class="label" x="1255" y="909" text-anchor="middle">选卡完成（结算后）→P8</text>
+    <text class="label" x="1000" y="848" text-anchor="middle">仍有升级→下一组</text>
+    <text class="label" x="782" y="966">选卡完成（战斗中）→P6</text>
+    <text class="label" x="1668" y="890" text-anchor="middle">下一关→P6</text>
+
+    <!-- P11 -->
+    <text class="label" x="776" y="812">返回→P1</text>
+    <text class="label" x="776" y="905">再来一局→P6</text>
+
+    <!-- P12 -->
+    <text class="label" x="1560" y="758">Enter/返回→P1</text>
+
+    <!-- P10 / D2 -->
+    <text class="label" x="180" y="792">返回主菜单→D2</text>
+    <text class="label" x="280" y="792">取消→P10</text>
+    <text class="label" x="350" y="820">确定→P1</text>
+
+    <!-- P1 / D1 / E -->
+    <text class="label" x="840" y="172" text-anchor="middle">退出游戏→D1</text>
+    <text class="label" x="840" y="228" text-anchor="middle">取消/Esc→P1</text>
+    <text class="label" x="1225" y="183" text-anchor="middle">确定→E</text>
+
+    <!-- P10 ↔ P13 的旋转标签 -->
+    <text class="label" x="42" y="530" transform="rotate(-90 42 530)" text-anchor="middle">设置 / 返回</text>
+  </g>
+
+  <!-- 图例与说明 -->
+  <g>
+    <rect x="40" y="975" width="1680" height="112" rx="12" fill="#f7faf7" stroke="#dbe5dd"/>
+    <!-- 图例：开始 / 结束 -->
+    <rect x="64" y="986" width="38" height="20" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+    <text class="legend-text" x="110" y="1002">开始 / 结束</text>
+    <!-- 图例：页面 -->
+    <rect x="230" y="986" width="38" height="20" rx="4" fill="#eaf3fb" stroke="#4e7ea6" stroke-width="2"/>
+    <text class="legend-text" x="276" y="1002">页面</text>
+    <!-- 图例：弹窗 / 临时状态 -->
+    <rect x="400" y="986" width="38" height="20" rx="4" fill="#fff6df" stroke="#c98b23" stroke-width="2" stroke-dasharray="5 4"/>
+    <text class="legend-text" x="446" y="1002">弹窗 / 临时状态</text>
+    <!-- 图例：判断 -->
+    <polygon points="650,984 674,996 650,1008 626,996" fill="#fff6df" stroke="#c98b23" stroke-width="2"/>
+    <text class="legend-text" x="686" y="1002">判断</text>
+    <!-- 图例：连接符 -->
+    <circle cx="830" cy="996" r="13" fill="#ffffff" stroke="#455a64" stroke-width="2"/>
+    <text x="830" y="1001" font-size="10" font-weight="700" text-anchor="middle" fill="#37474f">P1</text>
+    <text class="legend-text" x="856" y="1002">连接符（圈内为目标 ID）</text>
+    <text class="note" x="64" y="1036">失败界面「再来一局」重新开始本关战斗；胜利界面仅返回主菜单。</text>
+    <text class="note" x="64" y="1053">升级刷新/跳过/存储、暂停退出、结局与失败剧情未单独展开。</text>
+  </g>
+</svg>
