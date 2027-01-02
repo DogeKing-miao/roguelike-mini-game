@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="controller">
+      <UniqueIdentifier>{75DD88A3-E15B-5C9A-8FCB-6C3369C281AD}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="global">
+      <UniqueIdentifier>{AA9E7C48-A680-5FED-A3EF-7971DB8BA8F2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="utils">
+      <UniqueIdentifier>{AAF0D56C-4A0B-5BA4-A1B2-D640EEC2D5D1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="views">
+      <UniqueIdentifier>{DA628D29-B8F2-5EF1-88D3-244A29140FE5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="views\pages">
+      <UniqueIdentifier>{4C999B53-5BB0-5753-9D09-789307555CE3}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="App.cpp" />
+    <ClCompile Include="global\GameData.cpp">
+      <Filter>global</Filter>
+    </ClCompile>
+    <ClCompile Include="global\GameState.cpp">
+      <Filter>global</Filter>
+    </ClCompile>
+    <ClCompile Include="global\GameRunTimeData.cpp">
+      <Filter>global</Filter>
+    </ClCompile>
+    <ClCompile Include="controller\GameCore.cpp">
+      <Filter>controller</Filter>
+    </ClCompile>
+    <ClCompile Include="controller\GameFlow.cpp">
+      <Filter>controller</Filter>
+    </ClCompile>
+    <ClCompile Include="controller\Player.cpp">
+      <Filter>controller</Filter>
+    </ClCompile>
+    <ClCompile Include="controller\Battle.cpp">
+      <Filter>controller</Filter>
+    </ClCompile>
+    <ClCompile Include="controller\Rules.cpp">
+      <Filter>controller</Filter>
+    </ClCompile>
+    <ClCompile Include="utils\Audio.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="utils\Settings.cpp">
+      <Filter>utils</Filter>
+    </ClCompile>
+    <ClCompile Include="views\View.cpp">
+      <Filter>views</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\BattlePage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\CharacterSelectPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\DefeatPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\HelpPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\LevelResultPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\MainMenuPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\PausePage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\PlayerModePage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\SettingsPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\ShopPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\StoryPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\TeamPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\TutorialPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\UpgradePage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+    <ClCompile Include="views\pages\VictoryPage.cpp">
+      <Filter>views\pages</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="global\Const.h">
+      <Filter>global</Filter>
+    </ClInclude>
+    <ClInclude Include="global\GameData.h">
+      <Filter>global</Filter>
+    </ClInclude>
+    <ClInclude Include="global\GameState.h">
+      <Filter>global</Filter>
+    </ClInclude>
+    <ClInclude Include="global\GameRunTimeData.h">
+      <Filter>global</Filter>
+    </ClInclude>
+    <ClInclude Include="controller\GameCore.h">
+      <Filter>controller</Filter>
+    </ClInclude>
+    <ClInclude Include="controller\GameFlow.h">
+      <Filter>controller</Filter>
+    </ClInclude>
+    <ClInclude Include="controller\Player.h">
+      <Filter>controller</Filter>
+    </ClInclude>
+    <ClInclude Include="controller\Battle.h">
+      <Filter>controller</Filter>
+    </ClInclude>
+    <ClInclude Include="controller\Rules.h">
+      <Filter>controller</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\Audio.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\Settings.h">
+      <Filter>utils</Filter>
+    </ClInclude>
+    <ClInclude Include="views\View.h">
+      <Filter>views</Filter>
+    </ClInclude>
+    <ClInclude Include="views\Pages.h">
+      <Filter>views</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
