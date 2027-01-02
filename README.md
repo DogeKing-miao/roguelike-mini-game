@@ -1,191 +1,175 @@
-# 肉鸽小游戏 · Roguelike Mini Game
+<h1 align="center">月下遗迹 · 林间迷宫 · 营救篇</h1>
 
-> 一个用 **C++17 + EasyX** 从零搭建的 2D 肉鸽小游戏。  
-> 9 人小组 · 课程项目 · 目标：把课堂上学到的 C++ 变成一个**能运行、能玩、能演示**的完整小游戏。
+<p align="center">
+  <strong>Roguelike Mini Game</strong> · 代码熵增研究学院课程项目
+</p>
 
----
+<p align="center">
+  <a href="https://github.com/DogeKing-miao/roguelike-mini-game/releases/tag/v2.1"><img src="https://img.shields.io/badge/version-v2.1-C9A227?style=flat-square" alt="Version v2.1"></a>
+  <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square" alt="C++17">
+  <img src="https://img.shields.io/badge/EasyX-Graphics-1F6FEB?style=flat-square" alt="EasyX">
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=flat-square" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Team-9%20members-C9A227?style=flat-square" alt="9 members">
+</p>
 
-## 一、为什么做这个项目
+<p align="center">
+  <img src="screenshots/01-main-menu.png" alt="月下遗迹 · 林间迷宫 · 营救篇 主菜单" width="100%">
+</p>
 
-我们不想只交一堆彼此独立的函数和练习题，而是想真正做一次“从零到一个能玩的游戏”的完整开发：从架构、数据、规则、战斗、页面，到界面、联调和仓库协作，全部自己走一遍。
+> 月光落在遗迹的石门上，林间深处传来微弱的求救信号。  
+> 选择你的伙伴与武器，穿过十道关卡，在随机强化与商店构筑中成长，把被困的伙伴救出迷宫。
 
-### 为什么选 Roguelike
+## 🌙 关于游戏
 
-- **一局时间短**：一局从主菜单到失败或通关，节奏紧凑，适合课程项目在有限时间内做出完整闭环；
-- **重复可玩性高**：随机强化三选一、金币商店、不同武器和敌人组合，让每一局都有变化；
-- **内容密度高**：不需要庞大的剧情和美术，靠战斗、成长和 Build 组合就能撑起玩法；
-- **适合练工程能力**：数据表、规则函数、玩家、敌人、流程、页面天然分层，适合 9 个人并行开发。
+**《月下遗迹 · 林间迷宫 · 营救篇》** 是一款使用 **C++17 + EasyX** 实现的 2D 肉鸽小游戏。9 人课程小组从架构骨架出发，分工完成数据表、战斗规则、玩家与敌人、主流程、页面、剧情、音频和文档，最终整合为 **v2.1 最终版**。
 
-### 为什么用 C++ + EasyX
+在最终版中，你可以体验 3 位可选角色、10 关完整流程、三场特色 Boss 战、关卡间三选一强化、限购商店与武器升级，以及带序章和剧情回顾的叙事演出；游戏内置 6 首场景 BGM，并支持音乐、音效分别开关和调节音量。
 
-- 课程本身以 C++ 为主，我们希望把语言知识真正用在一个完整项目里；
-- EasyX 足够轻量，装好 Visual Studio 和 EasyX 就能在 Windows 上直接画窗口、文字、圆和按钮，不需要引入引擎、资源管线或复杂的构建系统；
-- 窗口固定 **1280×720**、目标 60FPS，课堂电脑也能直接跑；
-- 图形虽然简单，但足够把“主菜单 → 战斗 → 结算 → 升级 → 商店 → 下一关”的完整流程呈现出来。
+## ✨ 玩法特色
 
-### 为什么 9 个人一起做
+| 内容 | 说明 |
+|---|---|
+| **角色** | 探险者（短剑）、重甲骑士（战锤）、吟游诗人（长弓）——3 位角色拥有不同的生命、移速、攻击、暴击与天赋。 |
+| **关卡** | 共 10 关；第 4、9、10 关依次迎战东东哥、云海学姐与教官双影，包含冲刺等 Boss 机制。 |
+| **战斗** | WASD / 方向键移动，武器自动锁定并攻击射程内最近的敌人；普通关坚持到倒计时结束，或清空全部波次即可过关。 |
+| **成长** | 过关后升级三选一，覆盖攻击、攻速、生命上限、移速、暴击率、暴击伤害、每秒回复等强化方向；武器最高升至 4 级。 |
+| **商店** | 武器、药品、强化剂、升级武器 4 类商品；最多携带 6 把武器，每件商品每局限购一次。 |
+| **叙事** | 开场序章、剧情演出与剧情回顾，串联林间迷宫的营救之旅。 |
+| **声音** | 6 首场景 BGM（主菜单、战斗、Boss、剧情、胜利、失败）与合成音效，音乐/音效独立设置。 |
+| **体验** | 玩法说明、团队介绍、声音设置、暂停与重开本关、F12 保存当前画面。 |
 
-- 真实项目不是一个人写完所有代码，而是**先定接口和范围，再并行实现，最后联调**；
-- 我们按模块拆成：架构、数据、规则、玩家、战斗、流程、页面、音效和文档；
-- 用 Git 分支协作：`dev-1.0.0` 作为开发主线，每个人从它拉 `fun-*` 任务分支，写完通过 PR 合并；
-- 目标不只是“代码能编译”，而是“别人的模块能接上我的模块，整局游戏能跑通”。
+## 🎮 操作方式
 
-### 为什么 `main` 只有 README 和 `.gitignore`
+| 动作 | 操作 |
+|---|---|
+| 移动 | `W` `A` `S` `D` 或方向键 |
+| 攻击 | 自动锁定并攻击射程内最近的敌人，无需额外按键 |
+| 选择 / 确认 | 鼠标左键点击页面按钮 |
+| 暂停 | `Esc` 或页面右上角「暂停」按钮 |
+| 重开本关 | 暂停菜单「重开本关」；回到本关开始状态，并撤销本关内的交易 |
+| 阅读剧情 | 点击或空格补全、翻页；`Enter` 跳过整段剧情 |
+| 保存画面 | `F12` |
 
-`main` 是这个仓库的**门面**，不是开发过程中的代码堆放处：
+## 📸 运行效果
 
-- 项目介绍、目标、运行方式放在 README，任何人打开仓库先知道我们在做什么；
-- 开发代码放在 `dev-1.0.0`，避免未完成或中间状态的代码被误当成正式版；
-- 定版后从 `dev-1.0.0` 创建 `v1.0.0`，`main` 保持干净，减少误合并和冲突；
-- 编译产物、IDE 缓存不进入任何分支（见 `.gitignore`）。
+以下画面均来自 **v2.1 最终版** 的实机运行，分辨率 1280×720。
 
----
+### 冒险开始
 
-## 二、我们要做成什么样
+| 选择旅程 | 选择角色 |
+|:---:|:---:|
+| ![选择旅程](screenshots/03-journey-select.png) | ![选择角色](screenshots/04-character-select.png) |
 
-**最低可玩闭环：**
+### 剧情与战斗
+
+| 序章剧情 | 实机战斗 |
+|:---:|:---:|
+| ![序章剧情](screenshots/05-story.png) | ![实机战斗](screenshots/06-battle.png) |
+
+### 结算与商店
+
+| 过关结算 | 遗迹商店 |
+|:---:|:---:|
+| ![过关结算](screenshots/07-level-result.png) | ![遗迹商店](screenshots/08-shop.png) |
+
+### 玩法说明与团队介绍
+
+| 玩法说明 | 团队介绍 |
+|:---:|:---:|
+| ![玩法说明](screenshots/02-help.png) | ![团队介绍](screenshots/09-team.png) |
+
+## 🚀 下载与运行
+
+### 直接游玩
+
+前往 **[GitHub Releases · v2.1 最终版](https://github.com/DogeKing-miao/roguelike-mini-game/releases/tag/v2.1)** 下载并安装：
+
+| 附件 | 说明 |
+|---|---|
+| `Rogue-like-game-v2.1-final.7z` | 最终版完整压缩包（7z 格式，内含 `setup.exe` 与 MSI 安装包） |
+| `Rogue-like-game-v2.1-setup.msi` | Windows 安装包，可直接运行安装 |
+
+> 压缩包按实际格式命名为 `.7z`，请使用 7-Zip 或 WinRAR 解压。安装完成后，在安装目录运行 `game.exe` 即可开始游戏。
+
+### 从源码构建
+
+当前默认分支 `v2.1` 保留了完整的 C++17 + EasyX 工程（位于 `第一版代码/`）：
+
+```powershell
+git clone -b v2.1 https://github.com/DogeKing-miao/roguelike-mini-game.git
+cd roguelike-mini-game/第一版代码
+```
+
+环境要求：Windows、Visual Studio（安装「使用 C++ 的桌面开发」组件）、EasyX。
+
+1. 用 Visual Studio 打开 `第一版代码/game.slnx` 或 `game.vcxproj`；
+2. 选择 **Release | x64**，按 `Ctrl + F5` 运行；
+3. 也可以在该目录运行 `build.bat` 编译，或运行 `run.bat` 编译并启动。
+
+> 仓库里的 `第一版代码/` 是课程第一版的完整工程快照；最终发布的 v2.1 美术、音乐、剧情与可执行版本以 Release 安装包为准。
+
+## 🗂 仓库导览
+
+默认分支 `v2.1` 的目录结构：
 
 ```text
-主菜单
-  → 玩家模式（新手 / 老玩家）
-  → 角色选择（3 个角色）
-  → 第 1 关战斗（WASD / 方向键移动，武器自动攻击）
-  → 过关结算
-  → 升级三选一
-  → 商店
-  → 下一关
-  → …… → 第 10 关 Boss
-  → 失败 / 通关结算
+.
+├─ 第一版代码/       C++17 + EasyX 工程源码、Visual Studio 工程与构建脚本
+├─ doc/             产品需求文档、可行性分析、原型图与流程图
+├─ arch/            架构骨架、接口约定与架构说明
+├─ screenshots/     v2.1 实机运行截图（1280×720）
+└─ README.md        项目总览
 ```
 
-**核心内容规划：**
+### 分支说明
 
-| 内容 | 数量 / 说明 |
+| 分支 | 说明 |
 |---|---|
-| 角色 | 3 个，每个角色固定 1 把初始武器 |
-| 武器 | 4 把，默认无限子弹，最多同时带 6 把 |
-| 敌人 | 3 种：近战、远程、Boss |
-| 关卡 | 1 个教程关 + 10 个正式关卡，第 10 关为 Boss 关 |
-| 强化卡 | 13 张，覆盖 7 种强化效果 |
-| 商店商品 | 4 件，分类为武器、药品、强化剂、升级武器 |
-| 初始金币 | 50 |
-| 升级方式 | 升级三选一，没有刷新、没有跳过 |
-| 商店规则 | 每件限购一次，售空不可再买 |
-| 操作 | 鼠标左键点页面按钮；WASD / 方向键移动；Esc 暂停；Enter 跳过剧情 |
+| [`v2.1`](https://github.com/DogeKing-miao/roguelike-mini-game/tree/v2.1) | **默认分支** · 最终展示：第一版代码、文档、架构、截图与 README |
+| [`main`](https://github.com/DogeKing-miao/roguelike-mini-game/tree/main) | 项目门面：README 与截图和 `v2.1` 保持一致 |
+| [`dev-1.0.0`](https://github.com/DogeKing-miao/roguelike-mini-game/tree/dev-1.0.0) | 第一版开发主线：第一版代码、文档与架构 |
+| [`dev-2.0.0`](https://github.com/DogeKing-miao/roguelike-mini-game/tree/dev-2.0.0) | 第二版代码快照：第二版代码、文档与架构 |
+| [`doc`](https://github.com/DogeKing-miao/roguelike-mini-game/tree/doc) | 原始产品文档分支 |
+| [`arch`](https://github.com/DogeKing-miao/roguelike-mini-game/tree/arch) | 原始架构骨架分支 |
 
----
+## 🧩 技术栈
 
-## 三、目前做到哪一步了
-
-项目仍在开发中，**核心玩法收尾和联调是当前重点**。
-
-已经完成或已经合入开发主线的主要部分：
-
-- 项目架构、数据表、规则函数、玩家/敌人/子弹、主流程和主要页面；
-- 主菜单、玩家模式、角色选择、战斗页、暂停页、升级页、商店页、结算页等页面；
-- 商店、升级、关卡结算、重新开始等流程函数；
-- 失败页、胜利页等页面；
-- 分支规范、PR 流程和文档。
-
-还在继续补的内容：
-
-- 玩家与战斗主循环的完整联调；
-- 数值平衡、掉落与商店细节；
-- 剧情、教程引导、声音、更多角色/武器/敌人等扩展内容；
-- 完整测试、演示截图和最终定版。
-
-> 想看最新代码和当前完成度，请切到 **`dev-1.0.0`** 分支；`main` 只保留项目说明。
-
----
-
-## 四、如何获取和运行代码
-
-因为 `main` 只有 README，运行项目需要 clone 开发分支：
-
-```bash
-git clone -b dev-1.0.0 https://github.com/DogeKing-miao/roguelike-mini-game.git roguelike-mini-game
-cd roguelike-mini-game
-```
-
-运行环境：
-
-- Windows；
-- Visual Studio（安装“使用 C++ 的桌面开发”）；
-- EasyX 图形库；
-- 目标平台：**x64**。
-
-打开方式：
-
-1. 双击 `game.slnx` 或 `game.vcxproj`；
-2. 选择 **Release | x64**（Debug 也可以）；
-3. 按 `Ctrl + F5` 运行；
-4. 也可以在项目目录运行 `build.bat` 编译、或 `run.bat` 编译并运行。
-
-> 定版后会从 `dev-1.0.0` 创建 `v1.0.0`，届时可以 clone `v1.0.0` 获取稳定版本。
-
----
-
-## 五、分支与协作方式
-
-```text
-main                 项目介绍、README、.gitignore
-├─ arch              架构与项目骨架
-├─ doc               产品文档、原型图、流程图
-└─ dev-1.0.0         1.0.0 开发主线（功能整合）
-   ├─ fun-*          每个人的开发任务分支
-   ├─ fix-*          问题修复分支
-   └─ v1.0.0         定版分支（稳定后创建）
-```
-
-协作规则：
-
-1. 每个人从最新 `dev-1.0.0` 创建自己的 `fun-*` 分支；
-2. 只在自己的分支上写代码、commit、push；
-3. 完成后向 `dev-1.0.0` 提 PR，由组长/负责人审核合并；
-4. 不直接向 `dev-1.0.0`、`main`、`arch` 推送；
-5. 不提交 `x64/`、`.vs/`、`*.user`、`*.obj`、`*.pdb`、`*.exe` 等编译产物和 IDE 缓存。
-
----
-
-## 六、团队分工
-
-| 成员 | 主要职责 |
+| 项目 | 说明 |
 |---|---|
-| 成员1（doge） | GameCore / View 页面分发、启动接线、关卡结算 / 失败 / 胜利页、项目文档与统筹 |
-| 成员2（tutu） | GameData 数据表、GameState 状态与存档、GameRunTimeData 运行时数据 |
-| 成员3（eric） | Rules 规则函数（距离、碰撞、伤害、暴击、经验、评级等） |
-| 成员4（远） | Player 玩家、武器栏、自动攻击、成长与强化效果 |
-| 成员5（愚者） | Battle 敌人、刷怪、子弹与战斗结算 |
-| 成员6（山海） | GameFlow 主流程：开局、每帧更新、暂停、重开、结算、下一关 |
-| 成员7（ye） | GameFlow 升级流程、暂停页 / 升级页 / 玩家模式页、声音相关 |
-| 成员8（.） | GameFlow 商店流程、商店页、主菜单 |
-| 成员9（小铭） | 角色选择页、战斗页、图片素材与后续角色/敌人视觉 |
+| 语言 | C++17 |
+| 图形与界面 | EasyX |
+| 构建 | Visual Studio 2026 / MSBuild，x64 |
+| 画面 | 1280×720，目标 60 FPS |
+| 版本管理 | Git / GitHub |
 
-> 详细分工、接口约定和验收标准见 `doc` 分支及 `dev-1.0.0` 中的 `docs/`。
+## 🧑‍🤝‍🧑 团队分工
+
+| 成员 | 负责内容 |
+|---|---|
+| doge | 核心循环与结算 UI |
+| tutu | 全局数据与存档 |
+| eric | 战斗规则与数值 |
+| 远 | 玩家角色控制 |
+| 一介愚者 | 敌人与子弹逻辑 |
+| 山海 | 主流程控制 |
+| ye | 升级与暂停 UI |
+| . | 商店与主菜单 |
+| 小铭 | 战斗 HUD 与选角 |
+
+## 📚 项目文档
+
+- [产品需求文档（PRD）](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/doc/documents/肉鸽小游戏-产品需求文档（PRD）.md)
+- [可行性分析（最终版）](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/doc/documents/肉鸽小组-可行性分析（最终版）.md)
+- [产品原型图 · 前九关](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/doc/documents/产品原型图/肉鸽游戏-前九关.pdf)
+- [产品原型图 · Boss 关](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/doc/documents/产品原型图/肉鸽游戏-boss关.pdf)
+- [核心业务流程图](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/doc/documents/流程图/业务流程/核心业务流程图.svg) · [界面流程图](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/doc/documents/流程图/界面流程图.svg)
+- [架构说明](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/arch/docs/ARCHITECTURE.md)
+- [第一版源码工程说明](https://github.com/DogeKing-miao/roguelike-mini-game/blob/v2.1/第一版代码/README.md)
+
+## ⚠️ 素材与版权
+
+本项目为课程学习与展示作品。游戏中的角色、敌人、剧情插画、图标、背景与音乐来自团队工作区，部分为 AI 生成、自制或外部免费素材；仅用于课程展示与学习交流。如需转载、公开发行或商用，请先确认相关素材的授权与署名要求。
 
 ---
 
-## 七、项目文档
-
-- 产品需求文档（PRD）、原型图、流程图：`doc` 分支的 `documents/`；
-- 架构说明：`dev-1.0.0` / `arch` 分支的 `docs/ARCHITECTURE.md`；
-- 本 README：项目总览与入口说明。
-
----
-
-## 八、素材与版权
-
-- 项目中的角色、敌人、图标和背景等素材，优先使用自绘、AI 生成或 CC0 / 免费可商用素材；
-- 外部素材会记录来源、作者和许可；
-- 不使用未授权的商业游戏素材、动漫角色、商标或带水印图片。
-
----
-
-## 九、接下来
-
-- 完成核心玩法收尾与全流程测试；
-- 补齐剧情、教程引导、玩法说明、声音等体验内容；
-- 扩展角色、武器、敌人和商店内容；
-- 定版 `v1.0.0`，整理演示材料和验收记录。
-
-**如果你对这个项目感兴趣，欢迎从 `dev-1.0.0` 开始看代码。**
+<p align="center"><sub>愿月光照亮每一段迷宫的归途。🌙</sub></p>
